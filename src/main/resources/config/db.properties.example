@@ -1,0 +1,7 @@
+# Werabe University Inventory Management System - Database Configuration
+# Copy this file to db.properties and set your local MySQL credentials.
+# Environment variables (WERABE_DB_URL, WERABE_DB_USER, WERABE_DB_PASSWORD) override these values.
+
+db.url=jdbc:mysql://localhost:3306/werabe_inventory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.username=werabe_app
+db.password=CHANGE_ME_LOCAL_DB_PASSWORD

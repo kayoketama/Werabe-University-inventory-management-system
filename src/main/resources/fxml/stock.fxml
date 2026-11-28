@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.werabe.inventory.controller.StockController" spacing="14">
+    <children>
+        <Label text="Stock Movements (Stock In &amp; Stock Out)" styleClass="page-title"/>
+        <TabPane fx:id="stockTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <tabs>
+                <Tab fx:id="tabStockIn" text="Stock In">
+                    <content>
+                        <HBox spacing="16" style="-fx-padding: 12 0 0 0;">
+                            <VBox spacing="10" styleClass="card" prefWidth="360">
+                                <Label text="Record Incoming Stock" styleClass="chart-card-title"/>
+                                <ComboBox fx:id="inItemCombo" promptText="Select Item" maxWidth="Infinity"/>
+                                <TextField fx:id="inQtyField" promptText="Quantity Received"/>
+                                <ComboBox fx:id="inSupplierCombo" promptText="Supplier (Optional)" maxWidth="Infinity"/>
+                                <TextField fx:id="inRefField" promptText="Reference / Delivery Note #"/>
+                                <DatePicker fx:id="inDatePicker" maxWidth="Infinity"/>
+                                <TextField fx:id="inReceivedByField" promptText="Received By"/>
+                                <TextField fx:id="inNotesField" promptText="Notes"/>
+                                <Button text="Submit Stock In" onAction="#handleStockIn" styleClass="btn-success" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
+                                <Label text="Stock Ledger History" styleClass="chart-card-title"/>
+                                <TableView fx:id="txTableIn" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colInType" text="Type" prefWidth="95"/>
+                                        <TableColumn fx:id="colInItem" text="Item" prefWidth="200"/>
+                                        <TableColumn fx:id="colInQty" text="Qty" prefWidth="70"/>
+                                        <TableColumn fx:id="colInRef" text="Reference" prefWidth="140"/>
+                                        <TableColumn fx:id="colInDate" text="Date" prefWidth="140"/>
+                                        <TableColumn fx:id="colInBy" text="Performed By" prefWidth="140"/>
+                                    </columns>
+                                </TableView>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Tab>
+
+                <Tab fx:id="tabStockOut" text="Stock Out">
+                    <content>
+                        <HBox spacing="16" style="-fx-padding: 12 0 0 0;">
+                            <VBox spacing="10" styleClass="card" prefWidth="360">
+                                <Label text="Record Outgoing Stock" styleClass="chart-card-title"/>
+                                <ComboBox fx:id="outItemCombo" promptText="Select Item" maxWidth="Infinity"/>
+                                <TextField fx:id="outQtyField" promptText="Quantity Dispatched"/>
+                                <ComboBox fx:id="outDeptCombo" promptText="Destination Department" maxWidth="Infinity"/>
+                                <TextField fx:id="outRequestedByField" promptText="Requested By"/>
+                                <TextField fx:id="outApprovedByField" promptText="Approved By"/>
+                                <DatePicker fx:id="outDatePicker" maxWidth="Infinity"/>
+                                <TextField fx:id="outPurposeField" promptText="Purpose"/>
+                                <TextField fx:id="outNotesField" promptText="Notes"/>
+                                <Button text="Submit Stock Out" onAction="#handleStockOut" styleClass="btn-warning" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
+                                <Label text="Recent Stock Out &amp; Movements" styleClass="chart-card-title"/>
+                                <TableView fx:id="txTableOut" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colOutType" text="Type" prefWidth="95"/>
+                                        <TableColumn fx:id="colOutItem" text="Item" prefWidth="200"/>
+                                        <TableColumn fx:id="colOutQty" text="Qty" prefWidth="70"/>
+                                        <TableColumn fx:id="colOutDept" text="Department" prefWidth="150"/>
+                                        <TableColumn fx:id="colOutPurpose" text="Purpose" prefWidth="190"/>
+                                        <TableColumn fx:id="colOutDate" text="Date" prefWidth="135"/>
+                                    </columns>
+                                </TableView>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </children>
+</VBox>

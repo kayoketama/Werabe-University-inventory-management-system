@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.werabe.inventory.controller.DepartmentController" spacing="16">
+    <children>
+        <VBox spacing="12" styleClass="card" HBox.hgrow="ALWAYS">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="University Departments" styleClass="page-title"/>
+                <TextField fx:id="searchField" promptText="Search departments..." HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <TableView fx:id="departmentTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCode" text="Code" prefWidth="85"/>
+                    <TableColumn fx:id="colName" text="Department Name" prefWidth="180"/>
+                    <TableColumn fx:id="colFaculty" text="Faculty / College" prefWidth="200"/>
+                    <TableColumn fx:id="colHead" text="Head" prefWidth="140"/>
+                    <TableColumn fx:id="colContact" text="Contact" prefWidth="125"/>
+                    <TableColumn fx:id="colLocation" text="Location" prefWidth="140"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="10" styleClass="card" prefWidth="340">
+            <Label text="Department Form" styleClass="chart-card-title"/>
+            <TextField fx:id="nameField" promptText="Department Name"/>
+            <TextField fx:id="codeField" promptText="Department Code (e.g. CS-01)"/>
+            <TextField fx:id="facultyField" promptText="Faculty / College"/>
+            <TextField fx:id="headField" promptText="Head of Department"/>
+            <TextField fx:id="contactField" promptText="Contact Phone / Ext"/>
+            <TextField fx:id="locationField" promptText="Building / Floor"/>
+            <HBox spacing="8">
+                <Button text="Save" onAction="#handleSave" styleClass="btn-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button text="Clear" onAction="#handleClear" styleClass="btn-secondary"/>
+            </HBox>
+            <Button text="Delete Selected" onAction="#handleDelete" styleClass="btn-danger" maxWidth="Infinity"/>
+        </VBox>
+    </children>
+</HBox>

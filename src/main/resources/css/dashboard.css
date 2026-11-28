@@ -1,0 +1,48 @@
+/* ============================================================================
+ * WERABE UNIVERSITY INVENTORY SYSTEM — Dashboard Analytics Stylesheet
+ * ============================================================================ */
+
+.kpi-card {
+    -fx-background-color: rgba(255, 255, 255, 0.96);
+    -fx-background-radius: 14;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 14;
+    -fx-padding: 16 18;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 16, 0, 0, 5);
+}
+
+.dark-theme .kpi-card {
+    -fx-background-color: rgba(30, 41, 59, 0.88);
+    -fx-border-color: #334155;
+}
+
+.kpi-title {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: bold;
+}
+
+.dark-theme .kpi-title {
+    -fx-text-fill: #94a3b8;
+}
+
+.kpi-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.dark-theme .kpi-value {
+    -fx-text-fill: #f8fafc;
+}
+
+.kpi-accent-navy { -fx-text-fill: #0f3a75; }
+.kpi-accent-green { -fx-text-fill: #16a34a; }
+.kpi-accent-cyan { -fx-text-fill: #0284c7; }
+.kpi-accent-orange { -fx-text-fill: #d97706; }
+.kpi-accent-red { -fx-text-fill: #dc2626; }
+
+.chart-card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}

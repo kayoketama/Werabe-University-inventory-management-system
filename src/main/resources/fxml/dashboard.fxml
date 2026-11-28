@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.AreaChart?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.werabe.inventory.controller.DashboardController"
+            fitToWidth="true" style="-fx-background-color: transparent;">
+    <content>
+        <VBox spacing="18">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="WERABE UNIVERSITY — Executive Inventory Dashboard" styleClass="page-title"/>
+                        <Label text="Live inventory valuation, department distribution, stock movement, and asset alerts" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Button text="+ Add Item" onAction="#quickAddItem" styleClass="btn-primary"/>
+                    <Button text="Stock In" onAction="#quickStockIn" styleClass="btn-success"/>
+                    <Button text="Issue Asset" onAction="#quickIssueItem" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- 8 KPI Summary Cards -->
+                <GridPane hgap="14" vgap="14">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                    </columnConstraints>
+                    <children>
+                        <VBox fx:id="kpiCard1" spacing="4" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Total Items" styleClass="kpi-title"/>
+                            <Label fx:id="lblTotalItems" text="0" styleClass="kpi-value,kpi-accent-navy"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard2" spacing="4" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Available Items" styleClass="kpi-title"/>
+                            <Label fx:id="lblAvailableItems" text="0" styleClass="kpi-value,kpi-accent-green"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard3" spacing="4" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Label text="Issued Items" styleClass="kpi-title"/>
+                            <Label fx:id="lblIssuedItems" text="0" styleClass="kpi-value,kpi-accent-cyan"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard4" spacing="4" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                            <Label text="Low Stock Items" styleClass="kpi-title"/>
+                            <Label fx:id="lblLowStockItems" text="0" styleClass="kpi-value,kpi-accent-orange"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard5" spacing="4" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Damaged Items" styleClass="kpi-title"/>
+                            <Label fx:id="lblDamagedItems" text="0" styleClass="kpi-value,kpi-accent-red"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard6" spacing="4" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Total Departments" styleClass="kpi-title"/>
+                            <Label fx:id="lblTotalDepartments" text="0" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard7" spacing="4" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                            <Label text="Total Suppliers" styleClass="kpi-title"/>
+                            <Label fx:id="lblTotalSuppliers" text="0" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox fx:id="kpiCard8" spacing="4" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                            <Label text="Total Inventory Value (ETB)" styleClass="kpi-title"/>
+                            <Label fx:id="lblTotalValue" text="0.00" styleClass="kpi-value,kpi-accent-navy"/>
+                        </VBox>
+                    </children>
+                </GridPane>
+
+                <!-- Charts Grid -->
+                <GridPane hgap="16" vgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+                    <children>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Inventory by Department" styleClass="chart-card-title"/>
+                            <BarChart fx:id="departmentBarChart" prefHeight="250" legendVisible="false">
+                                <xAxis><CategoryAxis/></xAxis>
+                                <yAxis><NumberAxis/></yAxis>
+                            </BarChart>
+                        </VBox>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Item Categories Breakdown" styleClass="chart-card-title"/>
+                            <PieChart fx:id="categoryPieChart" prefHeight="250"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Stock In vs Stock Out" styleClass="chart-card-title"/>
+                            <LineChart fx:id="stockFlowLineChart" prefHeight="240">
+                                <xAxis><CategoryAxis/></xAxis>
+                                <yAxis><NumberAxis/></yAxis>
+                            </LineChart>
+                        </VBox>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Monthly Inventory Activity" styleClass="chart-card-title"/>
+                            <AreaChart fx:id="activityAreaChart" prefHeight="240">
+                                <xAxis><CategoryAxis/></xAxis>
+                                <yAxis><NumberAxis/></yAxis>
+                            </AreaChart>
+                        </VBox>
+                    </children>
+                </GridPane>
+
+                <!-- Alerts and Recent Transactions -->
+                <GridPane hgap="16" vgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+                    <children>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Low Stock &amp; Out of Stock Alerts" styleClass="chart-card-title"/>
+                            <TableView fx:id="lowStockTable" prefHeight="220">
+                                <columns>
+                                    <TableColumn fx:id="colAlertCode" text="Code" prefWidth="95"/>
+                                    <TableColumn fx:id="colAlertName" text="Item Name" prefWidth="180"/>
+                                    <TableColumn fx:id="colAlertQty" text="Qty" prefWidth="60"/>
+                                    <TableColumn fx:id="colAlertStatus" text="Status" prefWidth="105"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Recent Stock Transactions" styleClass="chart-card-title"/>
+                            <TableView fx:id="recentTxTable" prefHeight="220">
+                                <columns>
+                                    <TableColumn fx:id="colTxType" text="Type" prefWidth="90"/>
+                                    <TableColumn fx:id="colTxItem" text="Item" prefWidth="170"/>
+                                    <TableColumn fx:id="colTxQty" text="Qty" prefWidth="60"/>
+                                    <TableColumn fx:id="colTxRef" text="Reference" prefWidth="120"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>

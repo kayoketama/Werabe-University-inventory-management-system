@@ -1,0 +1,64 @@
+/* ============================================================================
+ * WERABE UNIVERSITY INVENTORY SYSTEM — 3D Glassmorphism Login Stylesheet
+ * ============================================================================ */
+
+.login-backdrop {
+    -fx-background-color: linear-gradient(to bottom right, #061328, #0d2750, #0e3a5f);
+}
+
+.login-glass-card {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-radius: 20;
+    -fx-border-width: 1.2;
+    -fx-padding: 36 40;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 32, 0, 0, 14);
+}
+
+.login-brand-heading {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.login-brand-subheading {
+    -fx-text-fill: #38bdf8;
+    -fx-font-size: 13px;
+}
+
+.login-label {
+    -fx-text-fill: #e2e8f0;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.login-input {
+    -fx-background-color: rgba(15, 23, 42, 0.55);
+    -fx-border-color: rgba(148, 163, 184, 0.35);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #94a3b8;
+    -fx-padding: 11 14;
+}
+
+.login-input:focused {
+    -fx-border-color: #38bdf8;
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.35), 10, 0, 0, 0);
+}
+
+.login-submit-btn {
+    -fx-background-color: linear-gradient(to right, #0284c7, #06b6d4);
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 12 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(6, 182, 212, 0.4), 14, 0, 0, 4);
+}
+
+.login-submit-btn:hover {
+    -fx-background-color: linear-gradient(to right, #0ea5e9, #22d3ee);
+}

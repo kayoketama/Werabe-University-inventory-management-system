@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.werabe.inventory.controller.PurchaseController" spacing="16">
+    <children>
+        <VBox spacing="12" styleClass="card" HBox.hgrow="ALWAYS">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Procurement &amp; Purchases" styleClass="page-title"/>
+                <TextField fx:id="searchField" promptText="Search invoice, supplier, item..." HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <TableView fx:id="purchaseTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colInvoice" text="Invoice #" prefWidth="140"/>
+                    <TableColumn fx:id="colDate" text="Date" prefWidth="105"/>
+                    <TableColumn fx:id="colSupplier" text="Supplier" prefWidth="170"/>
+                    <TableColumn fx:id="colItem" text="Item" prefWidth="180"/>
+                    <TableColumn fx:id="colQty" text="Qty" prefWidth="65"/>
+                    <TableColumn fx:id="colUnitPrice" text="Unit Price" prefWidth="105"/>
+                    <TableColumn fx:id="colTotal" text="Total Amount" prefWidth="120"/>
+                    <TableColumn fx:id="colPayment" text="Payment" prefWidth="90"/>
+                </columns>
+            </TableView>
+        </VBox>
+
+        <VBox spacing="10" styleClass="card" prefWidth="340">
+            <Label text="Record New Purchase" styleClass="chart-card-title"/>
+            <ComboBox fx:id="supplierCombo" promptText="Select Supplier" maxWidth="Infinity"/>
+            <ComboBox fx:id="itemCombo" promptText="Select Item" maxWidth="Infinity"/>
+            <DatePicker fx:id="purchaseDatePicker" promptText="Purchase Date" maxWidth="Infinity"/>
+            <TextField fx:id="invoiceField" promptText="Invoice Number (e.g. INV-WRU-2026-010)"/>
+            <TextField fx:id="quantityField" promptText="Quantity"/>
+            <TextField fx:id="unitPriceField" promptText="Unit Price (ETB)"/>
+            <Label fx:id="calculatedTotalLabel" text="Total Amount: ETB 0.00" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
+            <ComboBox fx:id="paymentStatusCombo" promptText="Payment Status" maxWidth="Infinity"/>
+            <TextField fx:id="notesField" promptText="Procurement notes"/>
+            <Button text="Record Purchase &amp; Update Stock" onAction="#handleRecordPurchase" styleClass="btn-primary" maxWidth="Infinity"/>
+        </VBox>
+    </children>
+</HBox>

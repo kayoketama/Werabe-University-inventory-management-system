@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.werabe.inventory.controller.IssueController" spacing="16">
+    <children>
+        <VBox spacing="12" styleClass="card" HBox.hgrow="ALWAYS">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Issued Assets Registry" styleClass="page-title"/>
+                <TextField fx:id="searchField" promptText="Search item, employee, status..." HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <TableView fx:id="issuedTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                    <TableColumn fx:id="colItem" text="Item" prefWidth="190"/>
+                    <TableColumn fx:id="colEmployee" text="Employee" prefWidth="155"/>
+                    <TableColumn fx:id="colDepartment" text="Department" prefWidth="145"/>
+                    <TableColumn fx:id="colQty" text="Qty" prefWidth="55"/>
+                    <TableColumn fx:id="colIssueDate" text="Issued" prefWidth="95"/>
+                    <TableColumn fx:id="colReturnDate" text="Expected Return" prefWidth="115"/>
+                    <TableColumn fx:id="colStatus" text="Status" prefWidth="90"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="10" styleClass="card" prefWidth="340">
+            <Label text="Issue University Asset" styleClass="chart-card-title"/>
+            <ComboBox fx:id="itemCombo" promptText="Select Item" maxWidth="Infinity"/>
+            <ComboBox fx:id="employeeCombo" promptText="Select Employee" maxWidth="Infinity"/>
+            <ComboBox fx:id="departmentCombo" promptText="Select Department" maxWidth="Infinity"/>
+            <TextField fx:id="quantityField" promptText="Quantity"/>
+            <DatePicker fx:id="issueDatePicker" promptText="Issue Date" maxWidth="Infinity"/>
+            <DatePicker fx:id="expectedReturnPicker" promptText="Expected Return Date" maxWidth="Infinity"/>
+            <TextField fx:id="notesField" promptText="Issuance remarks"/>
+            <Button text="Issue Asset" onAction="#handleIssueItem" styleClass="btn-primary" maxWidth="Infinity"/>
+        </VBox>
+    </children>
+</HBox>

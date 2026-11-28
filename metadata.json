@@ -1,0 +1,6 @@
+{
+  "name": "Werabe University Inventory Management System",
+  "description": "Enterprise Inventory & Asset Management System for Werabe University (Java 21/JavaFX/MySQL architecture with live interactive dashboard preview).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
