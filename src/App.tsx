@@ -51,10 +51,10 @@ import {
 } from './components/ProcurementFinanceViews';
 import {
   JavaArchitectureView,
-  ReportsView,
   SettingsView,
   UsersView,
 } from './components/AdminAndReportsViews';
+import { ReportsApiView } from './components/ReportsApiView';
 
 export default function App() {
   const store = useInventoryStore();
@@ -90,10 +90,13 @@ export default function App() {
     [state, quickSearch]
   );
 
-  const handleLogin = (user: AppUser) => {
-    store.login(user);
-    setActiveNav('dashboard');
-    setDetailItemId(null);
+  const handleLogin = async (username: string, password: string): Promise<string | null> => {
+    const failure = await store.login(username, password);
+    if (!failure) {
+      setActiveNav('dashboard');
+      setDetailItemId(null);
+    }
+    return failure;
   };
 
   const handleLogoutConfirm = () => {
@@ -104,7 +107,7 @@ export default function App() {
   };
 
   if (!currentUser) {
-    return <LoginView users={state.users} onLoginSuccess={handleLogin} />;
+    return <LoginView onLoginSuccess={handleLogin} />;
   }
 
   const {
@@ -114,7 +117,7 @@ export default function App() {
     canManagerApproveRequests,
   } = getRoleCapabilities(currentUser.role);
 
-  const navItems = buildNavItems(currentUser.role);
+  const navItems = buildNavItems(currentUser.role, store.auth?.permissions ?? []);
 
   const handleNavigate = (section: NavSection) => {
     debugLog('NAVIGATION', `Navigate -> ${section}`);
@@ -609,6 +612,19 @@ export default function App() {
             </div>
           )}
 
+          {/* API status: distinct from loading/empty/authorisation states */}
+          {store.apiStatus === 'error' && store.apiError && (
+            <div className="mx-1 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300 no-print">
+              <span>{store.apiError}</span>
+              <button
+                onClick={() => void store.retryApiLoad()}
+                className="rounded-lg border border-red-300 dark:border-red-700 px-3 py-1.5 font-semibold hover:bg-red-100 dark:hover:bg-red-900/50 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Breadcrumb Bar */}
           <div className="px-1 pt-1.5 pb-4 flex items-center justify-between gap-4 no-print">
             <div className="font-display text-[13px] font-semibold">
@@ -636,6 +652,11 @@ export default function App() {
 
           {/* Viewport Content wrapped in per-view ErrorBoundary */}
           <main className="flex-1 max-w-[1440px] w-full mx-auto">
+            {store.apiStatus === 'loading' ? (
+              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Loading...
+              </div>
+            ) : (
             <ErrorBoundary key={`${activeNav}-${detailItemId ?? 'list'}`} scope={breadcrumbLabel}>
               {detailItem ? (
                 <ItemDetailView
@@ -671,6 +692,7 @@ export default function App() {
                       damaged={state.damaged}
                       lostAssets={state.lostAssets}
                       requests={state.requests}
+                      dashboard={store.apiDashboard}
                       selectedDepartmentId={selectedDeptId}
                       onSelectDepartment={setSelectedDeptId}
                       onNavigate={handleNavigate}
@@ -876,31 +898,16 @@ export default function App() {
                     />
                   )}
 
-                  {activeNav === 'reports' && (
-                    <ReportsView
-                      items={state.items}
-                      categories={state.categories}
-                      departments={state.departments}
-                      suppliers={state.suppliers}
-                      employees={state.employees}
-                      purchases={state.purchases}
-                      invoices={state.invoices}
-                      payments={state.payments}
-                      transactions={state.transactions}
-                      issued={state.issued}
-                      returned={state.returned}
-                      damaged={state.damaged}
-                      lostAssets={state.lostAssets}
-                      audits={state.audits}
-                      auditLogs={state.auditLogs}
-                    />
-                  )}
+                  {activeNav === 'reports' && <ReportsApiView />}
 
                   {activeNav === 'users' && (
                     <UsersView
                       users={state.users}
                       departments={state.departments}
+                      roles={store.apiRoles}
+                      permissions={store.apiPermissions}
                       onSaveUser={store.saveUser}
+                      onChangePassword={store.changePassword}
                     />
                   )}
 
@@ -918,6 +925,7 @@ export default function App() {
                 </>
               )}
             </ErrorBoundary>
+            )}
           </main>
 
           <footer className="mt-6 pt-3 pb-1 px-1 text-[11px] font-medium text-[#a33b2e] dark:text-amber-400/80 no-print">

@@ -51,8 +51,11 @@ export function getRoleCapabilities(role: UserRole) {
   };
 }
 
-export function buildNavItems(role: UserRole): NavItemConfig[] {
+/** Permissions come from the signed-in session and are UX-only; the API remains authoritative. */
+export function buildNavItems(role: UserRole, permissions: string[] = []): NavItemConfig[] {
   const { isAdmin, isInvMgr, isDeptMgr, canManageInventory } = getRoleCapabilities(role);
+  const mayViewReports = permissions.includes('REPORTS_EXPORT');
+  const mayAdminUsers = permissions.includes('USER_ADMIN');
 
   return [
     { id: 'dashboard', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, iconTone: 'bg-sky-500/20 text-cyan-300', visible: true },
@@ -73,8 +76,8 @@ export function buildNavItems(role: UserRole): NavItemConfig[] {
     { id: 'damaged-items', label: 'Damaged Items', group: 'Stock & Asset Flow', icon: ShieldAlert, iconTone: 'bg-red-500/20 text-red-300', visible: canManageInventory },
     { id: 'lost-assets', label: 'Lost Assets', group: 'Stock & Asset Flow', icon: AlertTriangle, iconTone: 'bg-rose-500/20 text-rose-300', visible: canManageInventory },
     { id: 'requests', label: 'Requests', group: 'Stock & Asset Flow', icon: FileText, iconTone: 'bg-orange-500/20 text-orange-300', visible: true },
-    { id: 'reports', label: 'Reports', group: 'Governance', icon: BarChart3, iconTone: 'bg-violet-500/20 text-violet-300', visible: isAdmin || isInvMgr || isDeptMgr },
-    { id: 'users', label: 'Users', group: 'Governance', icon: Users, iconTone: 'bg-cyan-500/20 text-cyan-300', visible: isAdmin },
+    { id: 'reports', label: 'Reports', group: 'Governance', icon: BarChart3, iconTone: 'bg-violet-500/20 text-violet-300', visible: mayViewReports },
+    { id: 'users', label: 'Users', group: 'Governance', icon: Users, iconTone: 'bg-cyan-500/20 text-cyan-300', visible: mayAdminUsers },
     { id: 'settings', label: 'Settings', group: 'Governance', icon: Settings, iconTone: 'bg-slate-500/25 text-slate-300', visible: true },
     { id: 'java-source', label: 'Java 21 & SQL', group: 'Governance', icon: Code2, iconTone: 'bg-indigo-500/20 text-indigo-300', visible: true },
   ];

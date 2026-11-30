@@ -35,7 +35,7 @@ export const PurchasesView: React.FC<{
   items: InventoryItem[];
   suppliers: Supplier[];
   currentUserName: string;
-  onRecordPurchase: (p: Omit<PurchaseRecord, 'id' | 'totalAmount'>) => string | null;
+  onRecordPurchase: (p: Omit<PurchaseRecord, 'id' | 'totalAmount'>) => string | null | Promise<string | null>;
   onUpdatePurchase?: (p: PurchaseRecord) => string | null;
   onTransitionPurchase?: (id: number, status: PurchaseWorkflowStatus) => string | null;
 }> = ({
@@ -82,7 +82,7 @@ export const PurchasesView: React.FC<{
     setErr('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     const qty = Number(quantity);
@@ -95,7 +95,7 @@ export const PurchasesView: React.FC<{
     if (editingId && onUpdatePurchase) {
       const existing = purchases.find((p) => p.id === editingId);
       if (existing) {
-        const res = onUpdatePurchase({
+        const res = await onUpdatePurchase({
           ...existing,
           poNumber: poNumber.trim().toUpperCase(),
           supplierId,
@@ -121,7 +121,7 @@ export const PurchasesView: React.FC<{
       }
     }
 
-    const res = onRecordPurchase({
+    const res = await onRecordPurchase({
       poNumber: poNumber.trim().toUpperCase(),
       supplierId,
       itemId,

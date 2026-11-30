@@ -20,6 +20,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import type { DashboardResponse } from '../types/api';
 import {
   Category,
   DamagedAsset,
@@ -58,6 +59,8 @@ interface DashboardViewProps {
   damaged: DamagedAsset[];
   lostAssets?: LostAsset[];
   requests?: InventoryRequest[];
+  /** Real metrics from GET /api/dashboard; overrides local derivations when present. */
+  dashboard?: DashboardResponse | null;
   selectedDepartmentId?: number | null;
   onSelectDepartment?: (deptId: number | null) => void;
   onNavigate: (section: NavSection) => void;
@@ -81,6 +84,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   damaged,
   lostAssets = [],
   requests = [],
+  dashboard = null,
   selectedDepartmentId = null,
   onSelectDepartment,
   onNavigate,
@@ -145,6 +149,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     .reduce((sum, l) => sum + l.estimatedValue, 0);
 
   const activeDept = departments.find((d) => d.id === selectedDepartmentId) ?? null;
+
+  // Prefer the server-computed metric from /api/dashboard when it is available.
+  const apiValue = (local: number, value: number | undefined): number =>
+    value === undefined ? local : value;
+  const apiInventoryValue = dashboard ? Number(dashboard.totalInventoryValue) : undefined;
 
   const deptData = departments.map((d) => ({
     label: d.name,
@@ -214,11 +223,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const heroCards: { value: string; label: string; target: NavSection }[] = [
     { value: formatTwoDigits(purchases.length), label: 'Purchase Orders (LPOs)', target: 'purchases' },
     {
-      value: formatTwoDigits(totalUniqueItems),
+      value: formatTwoDigits(apiValue(totalUniqueItems, dashboard?.totalItems)),
       label: activeDept ? `${activeDept.code} Unique Items` : 'Total Unique Items',
       target: 'inventory',
     },
-    { value: formatTwoDigits(activeIssuedList.length), label: 'Active Issued Assets', target: 'issued-items' },
+    { value: formatTwoDigits(apiValue(activeIssuedList.length, dashboard?.issuedItems)), label: 'Active Issued Assets', target: 'issued-items' },
   ];
 
   // All 14 Real Operational Metrics Grid
@@ -229,22 +238,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     tone: string;
     target: NavSection;
   }[] = [
-    { label: 'Total Unique Items', value: totalUniqueItems.toLocaleString(), icon: Package, tone: 'text-[#021d6b] dark:text-cyan-300', target: 'inventory' },
+    { label: 'Total Unique Items', value: apiValue(totalUniqueItems, dashboard?.totalItems).toLocaleString(), icon: Package, tone: 'text-[#021d6b] dark:text-cyan-300', target: 'inventory' },
     { label: 'Total Inventory Units', value: totalUnits.toLocaleString(), icon: ArrowDownLeft, tone: 'text-slate-900 dark:text-white', target: 'inventory' },
-    { label: 'Available Items', value: availableItems.toLocaleString(), icon: CheckCircle2, tone: 'text-emerald-700 dark:text-emerald-400', target: 'inventory' },
-    { label: 'Issued Units', value: activeIssuedUnits.toLocaleString(), icon: Send, tone: 'text-sky-700 dark:text-cyan-300', target: 'issued-items' },
-    { label: 'Low Stock Items', value: lowStockOnlyCount.toLocaleString(), icon: AlertTriangle, tone: 'text-amber-700 dark:text-amber-400', target: 'inventory' },
+    { label: 'Available Items', value: apiValue(availableItems, dashboard?.availableItems).toLocaleString(), icon: CheckCircle2, tone: 'text-emerald-700 dark:text-emerald-400', target: 'inventory' },
+    { label: 'Issued Units', value: apiValue(activeIssuedUnits, dashboard?.issuedItems).toLocaleString(), icon: Send, tone: 'text-sky-700 dark:text-cyan-300', target: 'issued-items' },
+    { label: 'Low Stock Items', value: apiValue(lowStockOnlyCount, dashboard?.lowStockItems).toLocaleString(), icon: AlertTriangle, tone: 'text-amber-700 dark:text-amber-400', target: 'inventory' },
     { label: 'Out of Stock Items', value: outOfStockCount.toLocaleString(), icon: XCircle, tone: 'text-red-600 dark:text-red-400', target: 'inventory' },
-    { label: 'Damaged Units', value: damagedUnits.toLocaleString(), icon: ShieldAlert, tone: 'text-amber-700 dark:text-amber-400', target: 'damaged-items' },
+    { label: 'Damaged Units', value: apiValue(damagedUnits, dashboard?.damagedItems).toLocaleString(), icon: ShieldAlert, tone: 'text-amber-700 dark:text-amber-400', target: 'damaged-items' },
     { label: 'Lost Assets', value: lostUnits.toLocaleString(), icon: AlertTriangle, tone: 'text-rose-600 dark:text-rose-400', target: 'lost-assets' },
-    { label: 'Total Departments', value: departments.length.toLocaleString(), icon: Building2, tone: 'text-[#021d6b] dark:text-cyan-300', target: 'department-inventory' },
-    { label: 'Active Suppliers', value: activeSuppliersCount.toLocaleString(), icon: Truck, tone: 'text-teal-700 dark:text-teal-300', target: 'suppliers' },
+    { label: 'Total Departments', value: apiValue(departments.length, dashboard?.totalDepartments).toLocaleString(), icon: Building2, tone: 'text-[#021d6b] dark:text-cyan-300', target: 'department-inventory' },
+    { label: 'Active Suppliers', value: apiValue(activeSuppliersCount, dashboard?.totalSuppliers).toLocaleString(), icon: Truck, tone: 'text-teal-700 dark:text-teal-300', target: 'suppliers' },
     { label: 'Pending Requests', value: pendingRequestsCount.toLocaleString(), icon: Building2, tone: 'text-sky-700 dark:text-cyan-300', target: 'requests' },
     { label: 'Pending Purchases', value: pendingPurchasesCount.toLocaleString(), icon: ShoppingCart, tone: 'text-[#9e6612] dark:text-amber-300', target: 'purchases' },
     { label: 'Unpaid Invoices', value: unpaidInvoicesCount.toLocaleString(), icon: Receipt, tone: 'text-red-600 dark:text-red-400', target: 'invoices' },
     {
       label: 'Inventory Value (ETB)',
-      value: totalValue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+      value: apiValue(totalValue, apiInventoryValue).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
       icon: Wallet,
       tone: 'text-[#9e6612] dark:text-amber-300',
       target: 'reports',

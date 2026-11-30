@@ -64,7 +64,7 @@ export const StockMovementView: React.FC<{
     notes: string,
     condition?: ItemCondition,
     purchaseId?: number | null
-  ) => string | null;
+  ) => string | null | Promise<string | null>;
   onStockOut: (
     itemId: number,
     qty: number,
@@ -74,7 +74,7 @@ export const StockMovementView: React.FC<{
     date: string,
     purpose: string,
     notes: string
-  ) => string | null;
+  ) => string | null | Promise<string | null>;
 }> = ({
   mode,
   items,
@@ -110,7 +110,7 @@ export const StockMovementView: React.FC<{
   const itemName = (id: number) => items.find((i) => i.id === id)?.itemName ?? '—';
   const selectedItem = items.find((i) => i.id === itemId);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     const qNum = Number(qty);
@@ -123,7 +123,7 @@ export const StockMovementView: React.FC<{
         setErr('Please complete reference number and receiving officer.');
         return;
       }
-      const res = onStockIn(
+      const res = await onStockIn(
         itemId,
         qNum,
         supplierId ? Number(supplierId) : null,
@@ -150,7 +150,7 @@ export const StockMovementView: React.FC<{
         setErr(`Insufficient stock available. Available balance is ${selectedItem.quantity} ${selectedItem.unit}.`);
         return;
       }
-      const res = onStockOut(
+      const res = await onStockOut(
         itemId,
         qNum,
         deptId,
@@ -350,7 +350,7 @@ export const IssuedItemsView: React.FC<{
   canManage: boolean;
   currentUserName?: string;
   initialItemId?: number | null;
-  onIssue: (data: Omit<IssuedAsset, 'id' | 'status'>) => string | null;
+  onIssue: (data: Omit<IssuedAsset, 'id' | 'status'>) => string | null | Promise<string | null>;
   onMarkIssueStatus?: (issueId: number, status: 'Lost' | 'Damaged') => void;
 }> = ({
   issued,
@@ -395,7 +395,7 @@ export const IssuedItemsView: React.FC<{
     return Array.from(map.values());
   }, [issued, employees]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     const q = Number(qty);
@@ -404,7 +404,7 @@ export const IssuedItemsView: React.FC<{
       setErr('Expected return date cannot be earlier than issue date.');
       return;
     }
-    const res = onIssue({
+    const res = await onIssue({
       itemId,
       employeeId,
       departmentId,
@@ -662,7 +662,7 @@ export const ReturnedItemsView: React.FC<{
   issued: IssuedAsset[];
   items: InventoryItem[];
   employees: Employee[];
-  onRecordReturn: (r: Omit<ReturnedAsset, 'id' | 'itemId'>) => string | null;
+  onRecordReturn: (r: Omit<ReturnedAsset, 'id' | 'itemId'>) => string | null | Promise<string | null>;
 }> = ({ returned, issued, items, employees, onRecordReturn }) => {
   const activeIssued = issued.filter((i) => i.status === 'Active' || i.status === 'Overdue');
   const [issueId, setIssueId] = useState<number>(activeIssued[0]?.id ?? 0);
@@ -698,11 +698,11 @@ export const ReturnedItemsView: React.FC<{
     if (match) setIssueId(match.id);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     if (!issueId) { setErr('No active issued asset selected.'); return; }
-    const res = onRecordReturn({ issueId, returnedByEmployeeId: empId, returnDate, conditionBefore: before, conditionAfter: after, remarks: remarks.trim() });
+    const res = await onRecordReturn({ issueId, returnedByEmployeeId: empId, returnDate, conditionBefore: before, conditionAfter: after, remarks: remarks.trim() });
     if (res) { setErr(res); return; }
     setRemarks('');
     setLookupCode('');
@@ -857,7 +857,7 @@ export const ReturnedItemsView: React.FC<{
 export const DamagedItemsView: React.FC<{
   damaged: DamagedAsset[];
   items: InventoryItem[];
-  onRecordDamage: (d: Omit<DamagedAsset, 'id'>) => string | null;
+  onRecordDamage: (d: Omit<DamagedAsset, 'id'>) => string | null | Promise<string | null>;
   onUpdateDamageStatus?: (id: number, status: NonNullable<DamagedAsset['status']>) => void;
 }> = ({ damaged, items, onRecordDamage, onUpdateDamageStatus }) => {
   const [itemId, setItemId] = useState<number>(items[0]?.id ?? 1);
@@ -874,7 +874,7 @@ export const DamagedItemsView: React.FC<{
 
   const itemName = (id: number) => items.find((i) => i.id === id)?.itemName ?? '—';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     const q = Number(qty);
@@ -883,7 +883,7 @@ export const DamagedItemsView: React.FC<{
       setErr('Please provide valid quantity, non-negative loss, reporter, and description.');
       return;
     }
-    const res = onRecordDamage({
+    const res = await onRecordDamage({
       assetCode: assetCode.trim().toUpperCase() || undefined,
       itemId,
       quantity: q,
@@ -1249,7 +1249,7 @@ export const RequestsView: React.FC<{
   canApprove: boolean;
   canComplete: boolean;
   currentUserName?: string;
-  onSubmitRequest: (req: Omit<InventoryRequest, 'id' | 'approvalStatus' | 'approvedBy' | 'approvalDate'>) => string | null;
+  onSubmitRequest: (req: Omit<InventoryRequest, 'id' | 'approvalStatus' | 'approvedBy' | 'approvalDate'>) => string | null | Promise<string | null>;
   onUpdateStatus: (id: number, status: RequestApprovalStatus, approvedQuantity?: number, remarks?: string) => void;
 }> = ({
   requests,
@@ -1274,12 +1274,12 @@ export const RequestsView: React.FC<{
   const itemName = (id: number) => items.find((i) => i.id === id)?.itemName ?? '—';
   const deptName = (id: number) => departments.find((d) => d.id === id)?.name ?? '—';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
     const q = Number(qty);
     if (q <= 0 || !purpose.trim()) { setErr('Please specify positive quantity and purpose.'); return; }
-    const res = onSubmitRequest({
+    const res = await onSubmitRequest({
       requesterName: currentUserName,
       departmentId,
       itemId,

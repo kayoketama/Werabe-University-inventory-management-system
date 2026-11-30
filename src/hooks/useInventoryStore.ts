@@ -1,4 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { currentAuth, login as apiLogin, logout as apiLogout } from '../api/auth';
+import { describeApiError } from '../api/client';
+import * as stockApi from '../api/stock';
+import * as issueApi from '../api/issues';
+import * as returnApi from '../api/returns';
+import * as damageApi from '../api/damagedItems';
+import * as requestApi from '../api/requests';
+import * as purchaseApi from '../api/purchases';
+import * as userApi from '../api/users';
+import { loadApiSnapshot } from '../api/snapshot';
+import { setUnauthorizedHandler, type StoredAuth } from '../api/session';
+import type { DashboardResponse, PermissionResponse, RoleResponse } from '../types/api';
 import {
   ActionActor,
   ActionResult,
@@ -61,6 +73,7 @@ import {
   Supplier,
   SupplierInvoice,
   SupplierPayment,
+  UserRole,
 } from '../types/inventory';
 import { deriveNotifications, validateStateIntegrity } from '../utils/inventoryMath';
 import { debugLog, registerDevDebugHandle } from '../utils/logger';
@@ -70,12 +83,37 @@ export interface ToastMessage {
   tone: 'success' | 'error';
 }
 
+export type ApiLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+const UI_ROLES: UserRole[] = ['ADMIN', 'INVENTORY_MANAGER', 'DEPARTMENT_MANAGER', 'STAFF'];
+
 export function useInventoryStore() {
   const [state, setState] = useState<PersistedState>(() => loadState());
-  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [auth, setAuth] = useState<StoredAuth | null>(() => currentAuth());
+  const [apiStatus, setApiStatus] = useState<ApiLoadStatus>(() => (currentAuth() ? 'loading' : 'idle'));
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [apiDashboard, setApiDashboard] = useState<DashboardResponse | null>(null);
+  const [apiRoles, setApiRoles] = useState<RoleResponse[]>([]);
+  const [apiPermissions, setApiPermissions] = useState<PermissionResponse[]>([]);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  // The API token is the only source of authenticated identity.
+  const currentUser = useMemo<AppUser | null>(() => {
+    if (!auth) return null;
+    const role = UI_ROLES.find((candidate) => auth.roles.includes(candidate)) ?? 'STAFF';
+    return {
+      id: auth.userId,
+      username: auth.username,
+      fullName: auth.username,
+      email: '',
+      phone: '',
+      departmentId: null,
+      role,
+      status: 'Active',
+    };
+  }, [auth]);
 
   const showToast = useCallback((text: string, tone: 'success' | 'error' = 'success') => {
     setToast({ text, tone });
@@ -131,21 +169,91 @@ export function useInventoryStore() {
     [notifications, state.readNotificationIds]
   );
 
-  const login = useCallback(
-    (user: AppUser) => {
-      debugLog('AUTH', `Signed in as ${user.username} (${user.role})`);
-      setCurrentUser(user);
+  /** Loads the real API snapshot into the existing view state. */
+  const hydrateFromApi = useCallback(async (silent = false) => {
+    if (!silent) {
+      setApiStatus('loading');
+    }
+    setApiError(null);
+    try {
+      const snapshot = await loadApiSnapshot();
       setState((prev) => ({
         ...prev,
-        auditLogs: appendAudit(
-          prev,
-          user.username,
-          'LOGIN',
-          `${user.fullName} signed in (${user.role})`,
-          user.username
-        ),
+        ...(snapshot.items ? { items: snapshot.items } : {}),
+        ...(snapshot.categories ? { categories: snapshot.categories } : {}),
+        ...(snapshot.departments ? { departments: snapshot.departments } : {}),
+        ...(snapshot.employees ? { employees: snapshot.employees } : {}),
+        ...(snapshot.suppliers ? { suppliers: snapshot.suppliers } : {}),
+        ...(snapshot.transactions ? { transactions: snapshot.transactions } : {}),
+        ...(snapshot.issued ? { issued: snapshot.issued } : {}),
+        ...(snapshot.returned ? { returned: snapshot.returned } : {}),
+        ...(snapshot.damaged ? { damaged: snapshot.damaged } : {}),
+        ...(snapshot.requests ? { requests: snapshot.requests } : {}),
+        ...(snapshot.purchases ? { purchases: snapshot.purchases } : {}),
+        ...(snapshot.users ? { users: snapshot.users } : {}),
       }));
-      showToast(`Welcome back, ${user.fullName}.`);
+      setApiDashboard(snapshot.dashboard ?? null);
+      setApiRoles(snapshot.roles ?? []);
+      setApiPermissions(snapshot.permissions ?? []);
+      const hasOutage = snapshot.failures.some((status) => status === 0 || status >= 500);
+      if (snapshot.failures.includes(401)) {
+        setApiStatus('idle');
+        return;
+      }
+      if (hasOutage) {
+        setApiStatus('error');
+        setApiError('Server or database is temporarily unavailable. Please try again later.');
+        return;
+      }
+      setApiStatus('ready');
+    } catch (error) {
+      setApiStatus('error');
+      setApiError(describeApiError(error));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (auth) {
+      void hydrateFromApi();
+    }
+  }, [auth, hydrateFromApi]);
+
+  const clearAuthState = useCallback(() => {
+    apiLogout();
+    setAuth(null);
+    setApiDashboard(null);
+    setApiRoles([]);
+    setApiPermissions([]);
+    setApiStatus('idle');
+    setApiError(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(clearAuthState);
+    return () => setUnauthorizedHandler(null);
+  }, [clearAuthState]);
+
+  const login = useCallback(
+    async (username: string, password: string): Promise<string | null> => {
+      try {
+        const session = await apiLogin(username, password);
+        debugLog('AUTH', `Signed in as ${session.username}`);
+        setAuth(session);
+        setState((prev) => ({
+          ...prev,
+          auditLogs: appendAudit(
+            prev,
+            session.username,
+            'LOGIN',
+            `${session.username} signed in`,
+            session.username
+          ),
+        }));
+        showToast(`Welcome back, ${session.username}.`);
+        return null;
+      } catch (error) {
+        return describeApiError(error);
+      }
     },
     [showToast]
   );
@@ -159,13 +267,30 @@ export function useInventoryStore() {
           prev,
           currentUser.username,
           'LOGOUT',
-          `${currentUser.fullName} signed out.`,
+          `${currentUser.username} signed out.`,
           currentUser.username
         ),
       }));
     }
-    setCurrentUser(null);
-  }, [currentUser]);
+    clearAuthState();
+  }, [currentUser, clearAuthState]);
+
+  /** Sends a write through the real API, then refreshes all read-only views. */
+  const runApiMutation = useCallback(
+    async (label: string, call: () => Promise<unknown>): Promise<string | null> => {
+      try {
+        await call();
+        await hydrateFromApi(true);
+        showToast(`${label} saved.`);
+        return null;
+      } catch (error) {
+        const message = describeApiError(error);
+        showToast(message, 'error');
+        return message;
+      }
+    },
+    [hydrateFromApi, showToast]
+  );
 
   const resetToSeedData = useCallback(() => {
     setState(clearAndResetState());
@@ -193,6 +318,14 @@ export function useInventoryStore() {
   return {
     state,
     currentUser,
+    auth,
+    apiStatus,
+    apiError,
+    apiDashboard,
+    apiRoles,
+    apiPermissions,
+    retryApiLoad: hydrateFromApi,
+    forceLogout: clearAuthState,
     toast,
     notifications,
     unreadNotificationsCount,
@@ -236,7 +369,16 @@ export function useInventoryStore() {
     },
 
     recordPurchase: (p: Omit<PurchaseRecord, 'id' | 'totalAmount'>) =>
-      runAction('recordPurchase', (prev) => recordPurchaseAction(prev, actor, p)),
+      runApiMutation('Purchase', () => purchaseApi.recordPurchase({
+        supplierId: p.supplierId,
+        purchaseDate: p.purchaseDate,
+        invoiceNumber: p.invoiceNumber,
+        itemId: p.itemId,
+        quantity: p.quantity,
+        unitPrice: p.unitPrice,
+        paymentStatus: p.paymentStatus,
+        notes: p.notes,
+      })),
     updatePurchase: (updated: PurchaseRecord) =>
       runAction('updatePurchase', (prev) => updatePurchaseAction(prev, actor, updated)),
     transitionPurchase: (id: number, status: PurchaseWorkflowStatus) =>
@@ -251,6 +393,7 @@ export function useInventoryStore() {
     recordPayment: (p: Omit<SupplierPayment, 'id' | 'paymentNumber'>) =>
       runAction('recordPayment', (prev) => recordPaymentAction(prev, actor, p)),
 
+    // condition and purchaseId have no REST request field and are intentionally not sent.
     stockIn: (
       itemId: number,
       qty: number,
@@ -258,23 +401,17 @@ export function useInventoryStore() {
       ref: string,
       date: string,
       receivedBy: string,
-      notes: string,
-      condition?: ItemCondition,
-      purchaseId?: number | null
+      notes: string
     ) =>
-      runAction('stockIn', (prev) =>
-        stockInAction(prev, actor, {
-          itemId,
-          qty,
-          supplierId,
-          ref,
-          date,
-          receivedBy,
-          notes,
-          condition,
-          purchaseId,
-        })
-      ),
+      runApiMutation('Stock in', () => stockApi.stockIn({
+        itemId,
+        quantity: qty,
+        supplierId,
+        referenceNumber: ref || null,
+        date,
+        receivedBy: receivedBy || null,
+        notes: notes || null,
+      })),
 
     stockOut: (
       itemId: number,
@@ -286,29 +423,59 @@ export function useInventoryStore() {
       purpose: string,
       notes: string
     ) =>
-      runAction('stockOut', (prev) =>
-        stockOutAction(prev, actor, {
-          itemId,
-          qty,
-          deptId,
-          requestedBy,
-          approvedBy,
-          date,
-          purpose,
-          notes,
-        })
-      ),
+      runApiMutation('Stock out', () => stockApi.stockOut({
+        itemId,
+        quantity: qty,
+        departmentId: deptId,
+        requestedBy: requestedBy || null,
+        approvedBy: approvedBy || null,
+        date,
+        purpose: purpose || null,
+        referenceNumber: null,
+        notes: notes || null,
+      })),
 
     issueItem: (data: Omit<IssuedAsset, 'id' | 'status'>) =>
-      runAction('issueItem', (prev) => issueItemAction(prev, actor, data)),
+      runApiMutation('Issue', () => issueApi.createIssue({
+        itemId: data.itemId,
+        employeeId: data.employeeId,
+        departmentId: data.departmentId,
+        quantity: data.quantity,
+        issueDate: data.issueDate,
+        expectedReturnDate: data.expectedReturnDate,
+        notes: data.notes || null,
+      })),
     markIssueStatus: (issueId: number, status: 'Lost' | 'Damaged') => {
       runAction('markIssueStatus', (prev) => markIssueStatusAction(prev, actor, issueId, status));
     },
-    recordReturn: (r: Omit<ReturnedAsset, 'id' | 'itemId'>) =>
-      runAction('recordReturn', (prev) => recordReturnAction(prev, actor, r)),
+    recordReturn: (r: Omit<ReturnedAsset, 'id' | 'itemId'>) => {
+      const issue = stateRef.current.issued.find((item) => item.id === r.issueId);
+      if (!issue) {
+        const message = 'The selected issue record is not available.';
+        showToast(message, 'error');
+        return Promise.resolve(message);
+      }
+      return runApiMutation('Return', () => returnApi.recordReturn({
+        issueId: r.issueId,
+        returnedBy: r.returnedByEmployeeId,
+        returnDate: r.returnDate,
+        conditionBeforeReturn: r.conditionBefore,
+        conditionAfterReturn: r.conditionAfter,
+        remarks: r.remarks || null,
+      }));
+    },
 
     recordDamage: (d: Omit<DamagedAsset, 'id'>) =>
-      runAction('recordDamage', (prev) => recordDamageAction(prev, actor, d)),
+      runApiMutation('Damage record', () => damageApi.recordDamage({
+        itemId: d.itemId,
+        quantity: d.quantity,
+        damageType: d.damageType,
+        description: d.description || null,
+        reportedBy: d.reportedBy || null,
+        date: d.date,
+        estimatedLoss: d.estimatedLoss,
+        actionTaken: d.actionTaken || null,
+      })),
     updateDamageStatus: (id: number, status: DamageStatusOption) => {
       runAction('updateDamageStatus', (prev) => updateDamageStatusAction(prev, actor, id, status));
     },
@@ -331,18 +498,57 @@ export function useInventoryStore() {
 
     submitRequest: (
       req: Omit<InventoryRequest, 'id' | 'approvalStatus' | 'approvedBy' | 'approvalDate'>
-    ) => runAction('submitRequest', (prev) => submitRequestAction(prev, actor, req)),
+    ) => runApiMutation('Request', () => requestApi.submitRequest({
+      departmentId: req.departmentId,
+      itemId: req.itemId,
+      quantity: req.quantity,
+      purpose: req.purpose || null,
+      requestDate: req.requestDate,
+      remarks: req.remarks || null,
+    })),
     updateRequestStatus: (
       id: number,
       status: RequestApprovalStatus,
-      approvedQuantity?: number
+      _approvedQuantity?: number,
+      remarks?: string
     ) => {
-      runAction('updateRequestStatus', (prev) =>
-        updateRequestStatusAction(prev, actor, id, status, approvedQuantity)
-      );
+      const body = { remarks: remarks ?? null };
+      if (status === 'Approved') return runApiMutation('Request approval', () => requestApi.approveRequest(id, body));
+      if (status === 'Rejected') return runApiMutation('Request rejection', () => requestApi.rejectRequest(id, body));
+      if (status === 'Completed') return runApiMutation('Request completion', () => requestApi.completeRequest(id, body));
+      const message = `The REST API does not support the "${status}" request action.`;
+      showToast(message, 'error');
+      return Promise.resolve(message);
     },
 
-    saveUser: (u: Omit<AppUser, 'id'> & { id?: number }) =>
-      runAction('saveUser', (prev) => saveUserAction(prev, actor, u)),
+    saveUser: (u: Omit<AppUser, 'id'> & { id?: number }, password?: string) => {
+      if (!u.id) {
+        if (!password) {
+          const message = 'A password of at least 8 characters is required for a new user.';
+          showToast(message, 'error');
+          return Promise.resolve(message);
+        }
+        return runApiMutation('User', () => userApi.createUser({
+          username: u.username,
+          password,
+          fullName: u.fullName || null,
+          email: u.email || null,
+          phone: u.phone || null,
+          departmentId: u.departmentId ?? null,
+          status: u.status,
+          roleName: u.role,
+        }));
+      }
+      return runApiMutation('User', () => userApi.updateUser(u.id as number, {
+        fullName: u.fullName || null,
+        email: u.email || null,
+        phone: u.phone || null,
+        departmentId: u.departmentId ?? null,
+        status: u.status,
+        roleName: u.role,
+      }));
+    },
+    changePassword: (id: number, newPassword: string) =>
+      runApiMutation('Password', () => userApi.changePassword(id, { newPassword })),
   };
 }
