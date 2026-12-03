@@ -1,0 +1,145 @@
+package com.werabe.inventory.desktop.config;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
+
+/**
+ * Centralized configuration loader for the Werabe University Swing desktop client.
+ *
+ * Resolution priority for API_BASE_URL:
+ * 1. JVM System property (-Dapi.base.url=... or -DAPI_BASE_URL=...)
+ * 2. OS Environment variable (API_BASE_URL or WERABE_API_BASE_URL)
+ * 3. Local .env file (.env or desktop-swing/.env)
+ * 4. Classpath resource /config/app.properties (default production URL)
+ */
+public final class AppConfig {
+
+    private static final String DEFAULT_API_BASE_URL = "https://werabe-api-production.up.railway.app";
+    private static final int DEFAULT_TIMEOUT_SECONDS = 20;
+
+    private final String apiBaseUrl;
+    private final int timeoutSeconds;
+    private final String appName;
+
+    private AppConfig(String apiBaseUrl, int timeoutSeconds, String appName) {
+        this.apiBaseUrl = normalizeBaseUrl(apiBaseUrl);
+        this.timeoutSeconds = Math.max(5, timeoutSeconds);
+        this.appName = appName;
+    }
+
+    public static AppConfig load() {
+        Properties props = new Properties();
+        try (InputStream in = AppConfig.class.getResourceAsStream("/config/app.properties")) {
+            if (in != null) {
+                props.load(in);
+            }
+        } catch (IOException ignored) {
+            // Fall back to defaults below
+        }
+
+        Map<String, String> dotEnv = loadDotEnv();
+
+        String baseUrl = firstNonBlank(
+                System.getProperty("api.base.url"),
+                System.getProperty("API_BASE_URL"),
+                System.getenv("API_BASE_URL"),
+                System.getenv("WERABE_API_BASE_URL"),
+                dotEnv.get("API_BASE_URL"),
+                props.getProperty("api.base.url"),
+                DEFAULT_API_BASE_URL
+        );
+
+        String timeoutRaw = firstNonBlank(
+                System.getProperty("api.timeout.seconds"),
+                System.getenv("API_TIMEOUT_SECONDS"),
+                dotEnv.get("API_TIMEOUT_SECONDS"),
+                props.getProperty("api.timeout.seconds")
+        );
+
+        int timeout = DEFAULT_TIMEOUT_SECONDS;
+        if (timeoutRaw != null) {
+            try {
+                timeout = Integer.parseInt(timeoutRaw.trim());
+            } catch (NumberFormatException ignored) {
+                timeout = DEFAULT_TIMEOUT_SECONDS;
+            }
+        }
+
+        String appName = firstNonBlank(
+                props.getProperty("app.name"),
+                "WERABE UNIVERSITY — Inventory Management System"
+        );
+
+        return new AppConfig(baseUrl, timeout, appName);
+    }
+
+    public static AppConfig forBaseUrl(String baseUrl) {
+        return new AppConfig(baseUrl, DEFAULT_TIMEOUT_SECONDS, "WERABE UNIVERSITY — Inventory Management System");
+    }
+
+    public String getApiBaseUrl() {
+        return apiBaseUrl;
+    }
+
+    public int getTimeoutSeconds() {
+        return timeoutSeconds;
+    }
+
+    public String getAppName() {
+        return appName;
+    }
+
+    private static String normalizeBaseUrl(String url) {
+        String trimmed = url == null ? DEFAULT_API_BASE_URL : url.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
+    }
+
+    private static Map<String, String> loadDotEnv() {
+        Map<String, String> map = new HashMap<>();
+        Path[] candidates = {Path.of(".env"), Path.of("desktop-swing", ".env")};
+        for (Path path : candidates) {
+            if (Files.isRegularFile(path)) {
+                try {
+                    for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
+                        String trimmed = line.trim();
+                        if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                            continue;
+                        }
+                        int idx = trimmed.indexOf('=');
+                        if (idx > 0) {
+                            String key = trimmed.substring(0, idx).trim();
+                            String val = trimmed.substring(idx + 1).trim();
+                            if ((val.startsWith("\"") && val.endsWith("\""))
+                                    || (val.startsWith("'") && val.endsWith("'"))) {
+                                val = val.substring(1, val.length() - 1);
+                            }
+                            map.putIfAbsent(key, val);
+                        }
+                    }
+                } catch (IOException ignored) {
+                    // Ignore unreadable optional .env
+                }
+                break;
+            }
+        }
+        return map;
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v.trim();
+            }
+        }
+        return null;
+    }
+}
