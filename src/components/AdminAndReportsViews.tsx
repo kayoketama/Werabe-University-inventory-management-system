@@ -114,7 +114,7 @@ export const UsersView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Username</th>
                 <th className="py-3 px-3 font-semibold">Full Name &amp; Email</th>
@@ -233,7 +233,7 @@ export const UsersView: React.FC<{
         </div>
         {err && <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-3 py-2 font-medium text-red-700 dark:text-red-300">{err}</div>}
         <div className="flex gap-2 pt-1">
-          <button type="submit" disabled={busy} className="flex-1 rounded-xl bg-gradient-to-r from-[#0b2c66] to-sky-700 hover:from-[#0f3982] hover:to-sky-600 py-2.5 font-semibold text-white shadow-sm disabled:opacity-60 cursor-pointer">{busy ? 'Saving...' : 'Save User'}</button>
+          <button type="submit" disabled={busy} className="wru-btn-primary flex-1 rounded-xl py-2.5 font-semibold shadow-sm disabled:opacity-60 cursor-pointer">{busy ? 'Saving...' : 'Save User'}</button>
           {editingId && <button type="button" onClick={resetForm} className="rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">Clear</button>}
         </div>
       </form>
@@ -285,7 +285,7 @@ export const SettingsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Date &amp; Time</th>
                 <th className="py-3 px-3 font-semibold">User</th>
@@ -352,7 +352,7 @@ mvn clean javafx:run`}
 
       <div className="overflow-x-auto wru-scroll">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+          <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
             <tr>
               <th className="py-3 px-3 font-semibold">Workspace Path</th>
               <th className="py-3 px-3 font-semibold">Architecture Layer</th>

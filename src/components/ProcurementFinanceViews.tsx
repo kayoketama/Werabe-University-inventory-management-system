@@ -180,7 +180,7 @@ export const PurchasesView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">PO / Invoice #</th>
                 <th className="py-3 px-3 font-semibold">Supplier &amp; Item</th>
@@ -395,7 +395,7 @@ export const PurchasesView: React.FC<{
           <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Procurement remarks" className="wru-input" />
         </div>
         {err && <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-3 py-2 font-medium text-red-700 dark:text-red-300">{err}</div>}
-        <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-[#0b2c66] to-sky-700 hover:from-[#0f3982] hover:to-sky-600 py-2.5 font-semibold text-white shadow-sm cursor-pointer">
+        <button type="submit" className="w-full rounded-xl wru-btn-primary py-2.5 font-semibold text-white shadow-sm cursor-pointer">
           {editingId ? 'Save Purchase Changes' : 'Submit Purchase Order'}
         </button>
       </form>
@@ -458,7 +458,7 @@ export const PurchasesView: React.FC<{
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#021d6b] px-4 py-2 font-semibold text-white cursor-pointer"
+                className="wru-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5" /> Print Invoice
               </button>
@@ -607,7 +607,7 @@ export const InvoicesView: React.FC<{
 
           <div className="overflow-x-auto wru-scroll">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="py-3 px-3 font-semibold">Invoice #</th>
                   <th className="py-3 px-3 font-semibold">Supplier</th>
@@ -660,7 +660,7 @@ export const InvoicesView: React.FC<{
                         <button
                           type="button"
                           onClick={() => onJumpToPayment(inv.id)}
-                          className="rounded-lg bg-[#021d6b] hover:bg-[#052a8f] px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
+                          className="rounded-lg wru-btn-primary px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
                         >
                           Record Payment
                         </button>
@@ -727,7 +727,7 @@ export const InvoicesView: React.FC<{
               <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Finance verification note" className="wru-input" />
             </div>
             {err && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">{err}</div>}
-            <button type="submit" className="w-full rounded-xl bg-[#021d6b] hover:bg-[#052a8f] py-2.5 font-semibold text-white cursor-pointer">
+            <button type="submit" className="w-full rounded-xl wru-btn-primary py-2.5 font-semibold text-white cursor-pointer">
               Create Supplier Invoice
             </button>
           </form>
@@ -824,7 +824,7 @@ export const PaymentsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Payment ID</th>
                 <th className="py-3 px-3 font-semibold">Invoice #</th>
@@ -1032,7 +1032,7 @@ export const InventoryAuditView: React.FC<{
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#021d6b] px-3 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="wru-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" /> Print Audit
             </button>
@@ -1041,7 +1041,7 @@ export const InventoryAuditView: React.FC<{
 
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Audit #</th>
                 <th className="py-3 px-3 font-semibold">Item</th>
@@ -1161,7 +1161,7 @@ export const InventoryAuditView: React.FC<{
           <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Shelf verification & discrepancy explanation" className="wru-input" />
         </div>
         {err && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">{err}</div>}
-        <button type="submit" className="w-full rounded-xl bg-[#021d6b] hover:bg-[#052a8f] py-2.5 font-semibold text-white cursor-pointer">
+        <button type="submit" className="w-full rounded-xl wru-btn-primary py-2.5 font-semibold text-white cursor-pointer">
           Record Physical Audit
         </button>
       </form>

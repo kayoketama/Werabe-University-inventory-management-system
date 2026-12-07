@@ -129,7 +129,7 @@ export const ReportsApiView: React.FC = () => {
           <button onClick={exportExcel} disabled={!report} className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer">
             <FileSpreadsheet className="h-3.5 w-3.5" /> Export Excel
           </button>
-          <button onClick={() => window.print()} disabled={!report} className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0b2c66] to-sky-700 hover:from-[#0f3982] hover:to-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer">
+          <button onClick={() => window.print()} disabled={!report} className="wru-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer">
             <Printer className="h-3.5 w-3.5" /> Print / Save PDF
           </button>
         </div>
@@ -189,7 +189,7 @@ export const ReportsApiView: React.FC = () => {
         {!loading && !error && report && report.rows.length > 0 && (
           <div className="overflow-x-auto wru-scroll">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-slate-200 dark:border-[#1E2330] bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
                 <tr>
                   {report.headers.map((heading) => (
                     <th key={heading} className="py-3 px-3 font-semibold whitespace-nowrap">{heading}</th>

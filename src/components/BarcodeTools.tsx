@@ -132,7 +132,7 @@ export const PrintableAssetLabel: React.FC<{
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#021d6b] hover:bg-[#052a8f] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition"
+          className="wru-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-xs transition cursor-pointer"
         >
           <Printer className="h-3.5 w-3.5" />
           Print Asset Label
@@ -318,7 +318,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-[#021d6b] hover:bg-[#052a8f] px-4 py-2 text-xs font-semibold text-white"
+              className="wru-btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Match
             </button>

@@ -292,7 +292,7 @@ export const StockMovementView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Date</th>
                 <th className="py-3 px-3 font-semibold">Type</th>
@@ -438,7 +438,7 @@ export const IssuedItemsView: React.FC<{
               type="button"
               onClick={() => setViewMode('table')}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold cursor-pointer ${
-                viewMode === 'table' ? 'bg-[#021d6b] text-white' : 'text-slate-600 dark:text-slate-300'
+                viewMode === 'table' ? 'bg-[#4B56FF] text-white' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               <Layers className="h-3.5 w-3.5" /> Ledger View
@@ -447,7 +447,7 @@ export const IssuedItemsView: React.FC<{
               type="button"
               onClick={() => setViewMode('employee')}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold cursor-pointer ${
-                viewMode === 'employee' ? 'bg-[#021d6b] text-white' : 'text-slate-600 dark:text-slate-300'
+                viewMode === 'employee' ? 'bg-[#4B56FF] text-white' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               <Users className="h-3.5 w-3.5" /> By Employee
@@ -458,7 +458,7 @@ export const IssuedItemsView: React.FC<{
         {viewMode === 'table' ? (
           <div className="overflow-x-auto wru-scroll">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="py-3 px-3 font-semibold">Asset Code</th>
                   <th className="py-3 px-3 font-semibold">Item</th>
@@ -637,7 +637,7 @@ export const IssuedItemsView: React.FC<{
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Lab / seminar allocation note" className="wru-input" />
           </div>
           {err && <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-3 py-2 font-medium text-red-700 dark:text-red-300">{err}</div>}
-          <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-[#0b2c66] to-sky-700 hover:from-[#0f3982] hover:to-sky-600 py-2.5 font-semibold text-white shadow-sm cursor-pointer">
+          <button type="submit" className="w-full rounded-xl wru-btn-primary py-2.5 font-semibold text-white shadow-sm cursor-pointer">
             Issue Asset
           </button>
         </form>
@@ -722,7 +722,7 @@ export const ReturnedItemsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Issue #</th>
                 <th className="py-3 px-3 font-semibold">Item</th>
@@ -913,7 +913,7 @@ export const DamagedItemsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Asset &amp; Item</th>
                 <th className="py-3 px-3 font-semibold text-right">Qty</th>
@@ -1110,7 +1110,7 @@ export const LostAssetsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Lost ID</th>
                 <th className="py-3 px-3 font-semibold">Item &amp; Asset Code</th>
@@ -1310,7 +1310,7 @@ export const RequestsView: React.FC<{
         </div>
         <div className="overflow-x-auto wru-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/70 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0D1017] text-slate-500 dark:text-slate-400">
               <tr>
                 <th className="py-3 px-3 font-semibold">Requester · Dept</th>
                 <th className="py-3 px-3 font-semibold">Item &amp; Priority</th>
@@ -1424,7 +1424,7 @@ export const RequestsView: React.FC<{
                       {canComplete && (r.approvalStatus === 'Approved' || r.approvalStatus === 'Partially Approved') && (
                         <button
                           onClick={() => onUpdateStatus(r.id, 'Completed')}
-                          className="rounded-lg bg-[#021d6b] hover:bg-[#052a8f] px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
+                          className="wru-btn-primary rounded-lg px-2.5 py-1 text-[10px] font-semibold cursor-pointer"
                         >
                           Issue Stock &amp; Complete
                         </button>
@@ -1487,7 +1487,7 @@ export const RequestsView: React.FC<{
           <input value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Optional urgency or room note" className="wru-input" />
         </div>
         {err && <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-3 py-2 font-medium text-red-700 dark:text-red-300">{err}</div>}
-        <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-[#0b2c66] to-sky-700 hover:from-[#0f3982] hover:to-sky-600 py-2.5 font-semibold text-white shadow-sm cursor-pointer">
+        <button type="submit" className="w-full rounded-xl wru-btn-primary py-2.5 font-semibold text-white shadow-sm cursor-pointer">
           Submit Request
         </button>
       </form>

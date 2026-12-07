@@ -90,9 +90,9 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
 
   return (
     <div className="space-y-6 animate-page-in">
-      <div className="surface-3d rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <div className="surface-3d rounded-2xl border border-slate-200/85 bg-white p-6">
         <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-          <Building2 className="h-6 w-6 text-[#021d6b] dark:text-cyan-400" />
+          <Building2 className="h-6 w-6 text-[#4B56FF]" />
           Department Inventory Overview
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -108,17 +108,17 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
             <div
               key={s.department.id}
               onClick={() => setSelectedDeptId(isSelected ? 'ALL' : String(s.department.id))}
-              className={`rounded-2xl border p-5 transition-all cursor-pointer ${
+              className={`surface-3d rounded-2xl border p-5 transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-[#021d6b] dark:border-cyan-400 bg-sky-50/50 dark:bg-sky-950/30 shadow-md'
-                  : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-md'
+                  ? 'border-[#4B56FF] bg-[#4B56FF]/8 dark:bg-[#4B56FF]/12 shadow-md'
+                  : 'border-slate-200/85 bg-white hover:border-[#4B56FF]/50'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <SymbolTile spec={getDepartmentSymbol(s.department.code)} size="md" />
                   <div className="min-w-0">
-                    <span className="font-mono text-[11px] font-bold text-[#9e6612] dark:text-amber-400">
+                    <span className="font-mono text-[11px] font-bold text-[#4B56FF] dark:text-[#8E96FF]">
                       {s.department.code}
                     </span>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
@@ -129,7 +129,11 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
                     </p>
                   </div>
                 </div>
-                <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                <span className={`rounded-lg px-2 py-1 text-[10px] font-semibold ${
+                  isSelected
+                    ? 'bg-[#4B56FF] text-white'
+                    : 'bg-slate-100 dark:bg-[#161B26] text-slate-700 dark:text-slate-300'
+                }`}>
                   {isSelected ? 'Viewing' : 'Filter'}
                 </span>
               </div>
@@ -153,9 +157,9 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2.5 text-xs">
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-[#1E2330] pt-2.5 text-xs">
                 <span className="text-slate-500 dark:text-slate-400">Department Value</span>
-                <span className="font-mono font-bold text-[#9e6612] dark:text-amber-300">
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                   ETB {s.totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
               </div>
@@ -166,13 +170,13 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
 
       {/* Category Breakdown Pill Strip for Selected Department */}
       {activeDeptSummary && (
-        <div className="rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/25 p-5">
+        <div className="surface-3d rounded-2xl border border-[#4B56FF]/35 bg-[#4B56FF]/8 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="h-4 w-4 text-sky-700 dark:text-cyan-400" />
+              <Layers className="h-4 w-4 text-[#4B56FF]" />
               {activeDeptSummary.department.name} — Category Breakdown
             </h2>
-            <span className="text-xs font-mono text-slate-500">
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
               {activeDeptSummary.availableItems} in-stock catalogs · {activeDeptSummary.department.location}
             </span>
           </div>
@@ -183,10 +187,10 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
               activeDeptSummary.categoryBreakdown.map((cb) => (
                 <span
                   key={cb.name}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#1E2330] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
                 >
-                  <Package className="h-3 w-3 text-sky-600" />
-                  {cb.name}: <span className="font-mono text-[#021d6b] dark:text-cyan-300">{cb.units}</span>
+                  <Package className="h-3 w-3 text-[#4B56FF]" />
+                  {cb.name}: <span className="font-mono text-[#4B56FF] dark:text-[#8E96FF]">{cb.units}</span>
                 </span>
               ))
             )}
@@ -195,10 +199,10 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
       )}
 
       {/* Filter Bar + Complete Department Inventory Table */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+      <div className="surface-3d rounded-2xl border border-slate-200/85 bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Filter className="h-4 w-4 text-[#9e6612]" />
+            <Filter className="h-4 w-4 text-[#4B56FF]" />
             {activeDeptSummary ? `${activeDeptSummary.department.name} Inventory Items` : 'All Departmental Inventory'}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto">
@@ -292,7 +296,7 @@ export const DepartmentInventoryView: React.FC<DepartmentInventoryViewProps> = (
                       <button
                         type="button"
                         onClick={() => onViewItemDetail(it)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#021d6b] dark:text-cyan-300 hover:bg-sky-50 dark:hover:bg-slate-800 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#4B56FF] dark:text-[#8E96FF] hover:bg-[#4B56FF]/10 cursor-pointer"
                       >
                         <Eye className="h-3.5 w-3.5" /> Detail
                       </button>

@@ -8,13 +8,14 @@ import {
   LogOut,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Sun,
   X,
 } from 'lucide-react';
 import {
-  AppUser,
   InventoryItem,
   ItemCondition,
   NavSection,
@@ -65,7 +66,14 @@ export default function App() {
   const [dashboardExpanded, setDashboardExpanded] = useState(true);
   const [selectedDeptId, setSelectedDeptId] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('wru_theme');
+      return saved ? saved === 'dark' : true;
+    } catch {
+      return true;
+    }
+  });
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState('');
@@ -82,6 +90,11 @@ export default function App() {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('wru_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access restrictions
     }
   }, [darkMode]);
 
@@ -111,7 +124,6 @@ export default function App() {
   }
 
   const {
-    isAdmin,
     canManageInventory,
     canApproveRequests,
     canManagerApproveRequests,
@@ -158,7 +170,7 @@ export default function App() {
     ? state.departments.find((d) => d.id === selectedDeptId)?.name ?? null
     : null;
   const breadcrumbLabel = detailItem
-    ? `Inventory - ${detailItem.itemCode}`
+    ? `Inventory · ${detailItem.itemCode}`
     : activeNav === 'dashboard' && activeDeptName
     ? activeDeptName
     : currentNavLabel;
@@ -170,451 +182,488 @@ export default function App() {
     .map((p) => p[0]?.toUpperCase() ?? '')
     .join('');
 
+  const todayFormatted = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
   const sidebarListItems = navItems.filter(
     (n) => n.visible && n.id !== 'dashboard' && n.id !== 'settings'
   );
 
   const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex flex-col min-h-0 flex-1">
-      <nav className="flex-1 overflow-y-auto wru-scroll py-2">
-        <div className="border-b border-white/15">
-          <button
-            onClick={() => {
-              if (collapsed) {
-                setSelectedDeptId(null);
-                handleNavigate('dashboard');
-              } else {
-                setDashboardExpanded((v) => !v);
-                handleNavigate('dashboard');
-              }
-            }}
-            title={collapsed ? 'Dashboard' : undefined}
-            className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-4 py-3'
-            } text-xs font-semibold transition-colors cursor-pointer ${
-              activeNav === 'dashboard'
-                ? 'bg-white/10 text-white'
-                : 'text-slate-100 hover:bg-white/10'
-            }`}
-          >
-            <span className="flex items-center gap-3 min-w-0">
-              <LayoutDashboard className="h-4 w-4 text-[#e09f3e] shrink-0" />
-              {!collapsed && <span className="truncate">Dashboard</span>}
-            </span>
-            {!collapsed && (
-              <ChevronDown
-                className={`h-3.5 w-3.5 text-slate-300 transition-transform duration-150 ${
-                  dashboardExpanded ? 'rotate-0' : '-rotate-90'
-                }`}
-              />
-            )}
-          </button>
-
-          {!collapsed && dashboardExpanded && (
-            <div className="bg-[#011654]/80 py-2 space-y-0.5">
-              <button
-                onClick={() => {
-                  setSelectedDeptId(null);
-                  handleNavigate('dashboard');
-                }}
-                className={`w-full text-left pl-10 pr-4 py-2 text-xs flex items-center gap-2 transition-colors cursor-pointer ${
-                  activeNav === 'dashboard' && selectedDeptId === null
-                    ? 'text-[#e09f3e] font-semibold'
-                    : 'text-slate-200 hover:text-white'
-                }`}
-              >
-                <span aria-hidden="true">&gt;</span>
-                <span className="truncate">All Campus Stock</span>
-              </button>
-              {state.departments.map((dept) => (
-                <button
-                  key={dept.id}
-                  onClick={() => {
-                    setSelectedDeptId(dept.id);
-                    handleNavigate('dashboard');
-                  }}
-                  className={`w-full text-left pl-10 pr-4 py-2 text-xs flex items-center gap-2 transition-colors cursor-pointer ${
-                    activeNav === 'dashboard' && selectedDeptId === dept.id
-                      ? 'text-[#e09f3e] font-semibold'
-                      : 'text-slate-200 hover:text-white'
-                  }`}
-                >
-                  <span aria-hidden="true">&gt;</span>
-                  <span className="truncate">{dept.name}</span>
-                </button>
-              ))}
+      {/* Brand Block */}
+      <div
+        className={`flex items-center ${
+          collapsed ? 'justify-center px-2 py-4' : 'justify-between px-4 py-4'
+        } border-b border-slate-200/80 dark:border-[#1A1F2B]`}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedDeptId(null);
+            handleNavigate('dashboard');
+          }}
+          className="flex items-center gap-3 min-w-0 cursor-pointer text-left"
+        >
+          <img
+            src="/assets/aistudio/image_77625145.png"
+            alt="Werabe University Logo"
+            referrerPolicy="no-referrer"
+            className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-xs ring-1 ring-slate-200 dark:ring-white/10 shrink-0"
+          />
+          {!collapsed && (
+            <div className="leading-tight min-w-0">
+              <div className="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                Werabe Univ.
+              </div>
+              <div className="text-[10px] font-semibold tracking-wider uppercase text-[#4B56FF] dark:text-[#7A83FF] truncate">
+                Inventory ERP
+              </div>
             </div>
           )}
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed((v) => !v)}
+          aria-label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#171C28] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+        >
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+        </button>
+      </div>
 
-        {sidebarListItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeNav === item.id;
-          return (
+      {/* Navigation Sections */}
+      <nav className="flex-1 overflow-y-auto wru-scroll px-3 py-4 space-y-5">
+        <div>
+          {!collapsed && (
+            <div className="px-3 pb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              Menu
+            </div>
+          )}
+
+          {/* Dashboard + Tree Sub-items */}
+          <div className="space-y-1">
             <button
-              key={item.id}
-              onClick={() => handleNavigate(item.id)}
-              title={collapsed ? item.label : undefined}
-              className={`group w-full flex items-center ${
-                collapsed ? 'justify-center px-2 py-3.5' : 'justify-between px-4 py-3'
-              } border-b border-white/15 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-white/12 text-[#e09f3e] font-semibold'
-                  : 'text-slate-100 hover:bg-white/8 hover:text-white'
+              onClick={() => {
+                if (collapsed) {
+                  setSelectedDeptId(null);
+                  handleNavigate('dashboard');
+                } else {
+                  setDashboardExpanded((v) => !v);
+                  handleNavigate('dashboard');
+                }
+              }}
+              title={collapsed ? 'Dashboard' : undefined}
+              className={`w-full flex items-center ${
+                collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
+              } rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+                activeNav === 'dashboard'
+                  ? 'bg-[#4B56FF] text-white shadow-[0_6px_20px_-6px_rgba(75,86,255,0.7)]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161B26] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-3.5 min-w-0">
-                <Icon
-                  className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
-                    active ? 'text-[#f3b64d]' : 'text-[#e09f3e]'
-                  }`}
-                />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+              <span className="flex items-center gap-3 min-w-0">
+                <LayoutDashboard className="h-4 w-4 shrink-0" />
+                {!collapsed && <span className="truncate">Dashboard</span>}
               </span>
               {!collapsed && (
-                <ChevronRight
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? 'text-[#f3b64d]' : 'text-slate-300/80'
+                <ChevronDown
+                  className={`h-3.5 w-3.5 opacity-80 transition-transform duration-150 ${
+                    dashboardExpanded ? 'rotate-0' : '-rotate-90'
                   }`}
                 />
               )}
             </button>
-          );
-        })}
-      </nav>
 
-      <div className="border-t border-white/20 bg-[#01144d] px-3 py-3">
-        {collapsed ? (
-          <div className="flex flex-col items-center gap-2">
-            <button
-              onClick={() => handleNavigate('settings')}
-              title="Settings"
-              className={`rounded-lg p-2 transition-colors cursor-pointer ${
-                activeNav === 'settings' ? 'bg-white/15 text-[#f3b64d]' : 'text-slate-200 hover:bg-white/10'
-              }`}
-            >
-              <Settings className="h-4 w-4 text-[#e09f3e]" />
-            </button>
-            <button
-              onClick={() => setLogoutModalOpen(true)}
-              title="Logout"
-              className="rounded-lg p-2 text-slate-200 hover:bg-red-500/20 hover:text-red-200 transition-colors cursor-pointer"
-            >
-              <LogOut className="h-4 w-4 text-[#e09f3e]" />
-            </button>
+            {!collapsed && dashboardExpanded && (
+              <div className="relative ml-5 pl-3.5 border-l border-slate-200 dark:border-[#23293A] py-1 space-y-0.5">
+                <button
+                  onClick={() => {
+                    setSelectedDeptId(null);
+                    handleNavigate('dashboard');
+                  }}
+                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                    activeNav === 'dashboard' && selectedDeptId === null
+                      ? 'bg-[#4B56FF]/15 text-[#4B56FF] dark:text-[#8E96FF] font-semibold'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#161B26]'
+                  }`}
+                >
+                  <span className="truncate">All Campus Stock</span>
+                </button>
+                {state.departments.map((dept) => (
+                  <button
+                    key={dept.id}
+                    onClick={() => {
+                      setSelectedDeptId(dept.id);
+                      handleNavigate('dashboard');
+                    }}
+                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      activeNav === 'dashboard' && selectedDeptId === dept.id
+                        ? 'bg-[#4B56FF]/15 text-[#4B56FF] dark:text-[#8E96FF] font-semibold'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#161B26]'
+                    }`}
+                  >
+                    <span className="truncate">{dept.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex items-center justify-between text-xs font-medium">
+
+          {/* Primary Menu Items */}
+          <div className="mt-1.5 space-y-1">
+            {sidebarListItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavigate(item.id)}
+                  title={collapsed ? item.label : undefined}
+                  className={`group w-full flex items-center ${
+                    collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
+                  } rounded-xl text-[13px] font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#4B56FF] text-white font-semibold shadow-[0_6px_20px_-6px_rgba(75,86,255,0.7)]'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161B26] hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                        active ? 'text-white' : 'text-slate-400 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                      }`}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </span>
+                  {!collapsed && (
+                    <ChevronRight
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        active ? 'text-white/90' : 'text-slate-400/70 dark:text-slate-600'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Other / System Section */}
+        <div className="pt-2 border-t border-slate-200/80 dark:border-[#1A1F2B]">
+          {!collapsed && (
+            <div className="px-3 pb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              Other
+            </div>
+          )}
+          <div className="space-y-1">
             <button
               onClick={() => handleNavigate('settings')}
-              className={`flex-1 flex items-center justify-center gap-2 py-1 rounded-lg transition-colors cursor-pointer ${
+              title={collapsed ? 'Settings' : undefined}
+              className={`w-full flex items-center ${
+                collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+              } rounded-xl text-[13px] font-medium transition-all cursor-pointer ${
                 activeNav === 'settings'
-                  ? 'text-[#f3b64d] font-semibold'
-                  : 'text-slate-100 hover:text-[#f3b64d]'
+                  ? 'bg-[#4B56FF] text-white font-semibold shadow-[0_6px_20px_-6px_rgba(75,86,255,0.7)]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161B26] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Settings className="h-4 w-4 text-[#e09f3e]" />
-              <span>Settings</span>
+              <Settings className="h-4 w-4 shrink-0" />
+              {!collapsed && <span>Settings</span>}
             </button>
-            <span className="h-4 w-px bg-white/25 mx-1" aria-hidden="true" />
             <button
               onClick={() => setLogoutModalOpen(true)}
-              className="flex-1 flex items-center justify-center gap-2 py-1 rounded-lg text-slate-100 hover:text-red-200 transition-colors cursor-pointer"
+              title={collapsed ? 'Logout' : undefined}
+              className={`w-full flex items-center ${
+                collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+              } rounded-xl text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-600 dark:hover:text-red-400 transition-all cursor-pointer`}
             >
-              <LogOut className="h-4 w-4 text-[#e09f3e]" />
-              <span>Logout</span>
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!collapsed && <span>Logout</span>}
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      </nav>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#eef1f5] dark:bg-[#060d1a] text-slate-900 dark:text-slate-100">
-      {/* Top ERP Header Row */}
-      <header className="sticky top-0 z-30 flex items-stretch gap-0 lg:gap-6 bg-[#eef1f5] dark:bg-[#060d1a] pt-3 px-3 sm:px-5 pb-3 no-print">
-        <div
-          className={`flex items-center justify-between gap-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 shadow-xs shrink-0 transition-[width] duration-200 ${
-            sidebarCollapsed ? 'lg:w-[78px]' : 'lg:w-64'
-          }`}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="/assets/aistudio/image_77625145.png"
-              alt="Werabe University Logo"
-              referrerPolicy="no-referrer"
-              className="h-11 w-11 rounded-xl bg-white object-contain p-0.5 shadow-xs shrink-0"
-            />
-            {!sidebarCollapsed && (
-              <div className="hidden sm:block leading-tight min-w-0">
-                <div className="font-display text-[13px] font-bold tracking-tight text-[#021d6b] dark:text-white truncate">
-                  WERABE
+    <div className="min-h-screen flex bg-[#F3F5F9] dark:bg-[#0B0D12] text-slate-900 dark:text-slate-100">
+      {/* Persistent Desktop Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-white dark:bg-[#0D1017] border-r border-slate-200/80 dark:border-[#1A1F2B] transition-[width] duration-200 ease-out no-print ${
+          sidebarCollapsed ? 'w-[76px]' : 'w-64'
+        }`}
+      >
+        {renderSidebarContent(sidebarCollapsed)}
+      </aside>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden no-print">
+          <div
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-[#0D1017] border-r border-slate-200 dark:border-[#1A1F2B] shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-[#1A1F2B]">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+                Navigation
+              </span>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close Menu"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161B26] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {renderSidebarContent(false)}
+          </aside>
+        </div>
+      )}
+
+      {/* Right Main Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Bar matching UI Kit Header */}
+        <header className="sticky top-0 z-30 px-4 sm:px-6 pt-4 pb-2 bg-[#F3F5F9]/90 dark:bg-[#0B0D12]/90 backdrop-blur-md no-print">
+          <div className="max-w-[1480px] mx-auto rounded-2xl border border-slate-200/85 dark:border-[#1E2330] bg-white dark:bg-[#10131A] px-4 sm:px-6 py-3 flex items-center justify-between gap-4 shadow-xs">
+            {/* Left: Mobile Trigger + Greeting + Date + Breadcrumb */}
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open Navigation Menu"
+                className="lg:hidden rounded-xl p-2 bg-slate-100 dark:bg-[#161B26] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2433] cursor-pointer shrink-0"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>Hello, {currentUser.fullName.split(' ')[0]}!</span>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    onClick={() => {
+                      setSelectedDeptId(null);
+                      handleNavigate('dashboard');
+                    }}
+                    className="hover:text-[#4B56FF] dark:hover:text-[#7A83FF] cursor-pointer"
+                  >
+                    Home
+                  </button>
+                  <span aria-hidden="true">/</span>
+                  <span className="font-medium text-[#4B56FF] dark:text-[#8E96FF] truncate">
+                    {breadcrumbLabel}
+                  </span>
                 </div>
-                <div className="font-display text-[10px] font-bold tracking-wider text-[#9e6612] dark:text-amber-400 truncate">
-                  UNIVERSITY
+                <div className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate flex items-center gap-3">
+                  <span>{todayFormatted}</span>
+                  {activeNav === 'dashboard' && selectedDeptId !== null && (
+                    <button
+                      onClick={() => setSelectedDeptId(null)}
+                      className="text-[11px] font-semibold text-[#4B56FF] dark:text-[#8E96FF] hover:underline cursor-pointer"
+                    >
+                      Show All Departments
+                    </button>
+                  )}
                 </div>
               </div>
-            )}
-          </div>
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open Navigation Menu"
-            className="lg:hidden rounded-lg p-1.5 text-[#021d6b] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => setSidebarCollapsed((v) => !v)}
-            aria-label={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            className="hidden lg:inline-flex rounded-lg p-1.5 text-[#021d6b] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Top-Right Warm Golden-Ochre ERP Bar */}
-        <div className="flex-1 ml-2.5 lg:ml-0 flex items-center justify-between gap-4 sm:gap-6 rounded-xl bg-gradient-to-r from-[#9e6612] via-[#a86e17] to-[#966010] dark:from-[#72490c] dark:via-[#80520f] dark:to-[#66410a] text-white px-5 sm:px-6 py-2.5 shadow-sm min-w-0">
-          <div className="font-display text-xs sm:text-sm font-bold tracking-wide uppercase whitespace-nowrap truncate">
-            WERABE UNIVERSITY INVENTORY ERP
-          </div>
-
-          {/* Centered Global Search Input + Live Results Dropdown */}
-          <form onSubmit={handleQuickSearchSubmit} className="hidden md:flex flex-1 max-w-md relative">
-            <div className="relative w-full">
-              <Search className="h-4 w-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={quickSearch}
-                onFocus={() => setGlobalSearchOpen(true)}
-                onChange={(e) => {
-                  setQuickSearch(e.target.value);
-                  setGlobalSearchOpen(true);
-                }}
-                placeholder="Global search: item, barcode, employee, supplier, invoice..."
-                className="w-full rounded-full bg-white text-slate-900 placeholder:text-slate-400 pl-10 pr-8 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#021d6b]/40 shadow-xs"
-              />
-              {quickSearch && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuickSearch('');
-                    setGlobalSearchOpen(false);
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
             </div>
 
-            {globalSearchOpen && quickSearch.trim() !== '' && (
-              <div className="absolute left-0 right-0 top-10 z-50 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl text-slate-900 dark:text-slate-100 max-h-80 overflow-y-auto wru-scroll">
-                <div className="flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800">
-                  <span>Global Search Results ({globalSearchResults.length})</span>
+            {/* Right: Search + Notification + Theme + Profile */}
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <form onSubmit={handleQuickSearchSubmit} className="hidden md:block w-64 lg:w-72 relative">
+                <Search className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={quickSearch}
+                  onFocus={() => setGlobalSearchOpen(true)}
+                  onChange={(e) => {
+                    setQuickSearch(e.target.value);
+                    setGlobalSearchOpen(true);
+                  }}
+                  placeholder="Search item, code, employee, invoice..."
+                  className="w-full rounded-full border border-slate-200 dark:border-[#212736] bg-slate-50 dark:bg-[#0B0D12] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 pl-9 pr-8 py-2 text-xs focus:outline-none focus:border-[#4B56FF] transition-colors"
+                />
+                {quickSearch && (
                   <button
                     type="button"
-                    onClick={() => setGlobalSearchOpen(false)}
-                    className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                    onClick={() => {
+                      setQuickSearch('');
+                      setGlobalSearchOpen(false);
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                   >
-                    Close
+                    <X className="h-3.5 w-3.5" />
                   </button>
-                </div>
-                {globalSearchResults.length === 0 ? (
-                  <div className="px-3 py-4 text-xs text-slate-500 text-center">
-                    No matching inventory, employee, supplier, invoice, or asset code found.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {globalSearchResults.map((res) => (
+                )}
+
+                {globalSearchOpen && quickSearch.trim() !== '' && (
+                  <div className="absolute left-0 right-0 top-11 z-50 rounded-2xl border border-slate-200 dark:border-[#23293A] bg-white dark:bg-[#10131A] p-2 shadow-2xl text-slate-900 dark:text-slate-100 max-h-80 overflow-y-auto wru-scroll">
+                    <div className="flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-[#1E2330]">
+                      <span>Results ({globalSearchResults.length})</span>
                       <button
-                        key={res.key}
                         type="button"
-                        onClick={() => {
-                          if (res.itemId) {
-                            setDetailItemId(res.itemId);
-                            setActiveNav('inventory');
-                          } else {
-                            if (res.inventorySearch) setInventoryInitialSearch(res.inventorySearch);
-                            setDetailItemId(null);
-                            setActiveNav(res.targetNav);
-                          }
-                          setGlobalSearchOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-800/60 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                        onClick={() => setGlobalSearchOpen(false)}
+                        className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                       >
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold truncate">{res.title}</div>
-                          <div className="text-[11px] text-slate-500 truncate">{res.subtitle}</div>
-                        </div>
-                        <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-[#021d6b] dark:text-cyan-300">
-                          {res.type}
-                        </span>
+                        Close
                       </button>
-                    ))}
+                    </div>
+                    {globalSearchResults.length === 0 ? (
+                      <div className="px-3 py-4 text-xs text-slate-500 text-center">
+                        No matching inventory, employee, supplier, or invoice found.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-100 dark:divide-[#1E2330]">
+                        {globalSearchResults.map((res) => (
+                          <button
+                            key={res.key}
+                            type="button"
+                            onClick={() => {
+                              if (res.itemId) {
+                                setDetailItemId(res.itemId);
+                                setActiveNav('inventory');
+                              } else {
+                                if (res.inventorySearch) setInventoryInitialSearch(res.inventorySearch);
+                                setDetailItemId(null);
+                                setActiveNav(res.targetNav);
+                              }
+                              setGlobalSearchOpen(false);
+                            }}
+                            className="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-[#161B26] rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold truncate">{res.title}</div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{res.subtitle}</div>
+                            </div>
+                            <span className="shrink-0 rounded-md bg-[#4B56FF]/12 px-2 py-0.5 text-[10px] font-bold text-[#4B56FF] dark:text-[#8E96FF]">
+                              {res.type}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            )}
-          </form>
+              </form>
 
-          {/* Right Controls: Notification Center, Theme Toggle, Profile */}
-          <div className="flex items-center gap-2 sm:gap-3 border-l border-white/25 pl-3 shrink-0">
-            <button
-              onClick={() => setAlertsOpen((v) => !v)}
-              title={`Notification Center (${unreadNotificationsCount} unread)`}
-              className="relative inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="tabular-nums hidden sm:inline">{unreadNotificationsCount}</span>
-              {unreadNotificationsCount > 0 && (
-                <span className="h-2 w-2 rounded-full bg-red-400 animate-pulse" />
-              )}
-            </button>
+              <button
+                onClick={() => setAlertsOpen((v) => !v)}
+                title={`Notification Center (${unreadNotificationsCount} unread)`}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-[#212736] bg-slate-50 dark:bg-[#161B26] text-slate-700 dark:text-slate-200 hover:border-[#4B56FF] transition-colors shrink-0 cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadNotificationsCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white tabular-nums">
+                    {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+                  </span>
+                )}
+              </button>
 
-            <button
-              onClick={() => setDarkMode((v) => !v)}
-              aria-label="Toggle Light/Dark Theme"
-              className="rounded-lg bg-white/10 hover:bg-white/20 p-1.5 text-white transition-colors cursor-pointer"
-            >
-              {darkMode ? <Sun className="h-4 w-4 text-amber-200" /> : <Moon className="h-4 w-4" />}
-            </button>
+              <button
+                onClick={() => setDarkMode((v) => !v)}
+                aria-label="Toggle Light/Dark Theme"
+                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-[#212736] bg-slate-50 dark:bg-[#161B26] text-slate-700 dark:text-slate-200 hover:border-[#4B56FF] transition-colors shrink-0 cursor-pointer"
+              >
+                {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-[#4B56FF]" />}
+              </button>
 
-            <button
-              onClick={() => handleNavigate('settings')}
-              className="flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 pl-1 pr-2.5 py-1 transition-colors cursor-pointer"
-            >
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#021d6b]">
-                {userInitials}
-              </div>
-              <div className="hidden sm:block text-left leading-tight">
-                <div className="text-xs font-semibold text-white whitespace-nowrap">
-                  {currentUser.fullName}
+              <button
+                onClick={() => handleNavigate('settings')}
+                className="flex items-center gap-2.5 rounded-full border border-slate-200/80 dark:border-[#212736] bg-slate-50 dark:bg-[#161B26] hover:border-[#4B56FF] pl-1 pr-3 py-1 transition-colors cursor-pointer"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#4B56FF] text-[11px] font-bold text-white shrink-0">
+                  {userInitials}
                 </div>
-                <div className="text-[10px] text-amber-100/90 whitespace-nowrap">
-                  {currentUser.role}
-                </div>
-              </div>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Body Split */}
-      <div className="flex-1 flex min-h-0 px-3 sm:px-5 pb-6 gap-0 lg:gap-6">
-        <aside
-          className={`hidden lg:flex flex-col justify-between shrink-0 rounded-2xl overflow-hidden bg-gradient-to-b from-[#021d6b] via-[#021859] to-[#011245] text-white shadow-lg transition-[width] duration-200 ease-out no-print ${
-            sidebarCollapsed ? 'w-[78px]' : 'w-64'
-          }`}
-        >
-          {renderSidebarContent(sidebarCollapsed)}
-        </aside>
-
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden no-print">
-            <div
-              className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <aside className="relative z-10 w-72 max-w-[85vw] flex flex-col justify-between bg-gradient-to-b from-[#021d6b] via-[#021859] to-[#011245] text-white shadow-2xl">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/15">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src="/assets/aistudio/image_77625145.png"
-                    alt="Werabe University Logo"
-                    referrerPolicy="no-referrer"
-                    className="h-10 w-10 rounded-xl bg-white object-contain p-0.5"
-                  />
-                  <div className="leading-tight">
-                    <div className="text-xs font-bold text-white">WERABE UNIVERSITY</div>
-                    <div className="text-[10px] text-[#e09f3e]">Inventory System</div>
+                <div className="hidden sm:block text-left leading-tight">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    {currentUser.fullName}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {currentUser.role}
                   </div>
                 </div>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Notification Center Popover */}
+        {alertsOpen && (
+          <div className="fixed right-4 sm:right-6 top-20 z-40 w-96 max-w-[calc(100vw-2rem)] animate-modal-in rounded-2xl border border-slate-200 dark:border-[#23293A] bg-white dark:bg-[#10131A] p-4 shadow-2xl no-print">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1E2330] pb-2.5 mb-3">
+              <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Bell className="h-3.5 w-3.5 text-[#4B56FF]" /> Notification Center ({unreadNotificationsCount} unread)
+              </span>
+              <div className="flex items-center gap-2">
+                {unreadNotificationsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={store.markAllNotificationsRead}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4B56FF] dark:text-[#8E96FF] hover:underline cursor-pointer"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                  </button>
+                )}
                 <button
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close Menu"
-                  className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer"
+                  onClick={() => setAlertsOpen(false)}
+                  className="rounded-md p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              {renderSidebarContent(false)}
-            </aside>
+            </div>
+            {notifications.length === 0 ? (
+              <p className="text-xs text-slate-500 py-3 text-center">
+                All stock, invoices, custody, and request notifications are clear.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-80 overflow-y-auto wru-scroll text-xs">
+                {notifications.map((n) => {
+                  const isRead = state.readNotificationIds.includes(n.id);
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => {
+                        store.markNotificationRead(n.id);
+                        if (n.targetItemId) {
+                          setDetailItemId(n.targetItemId);
+                          setActiveNav('inventory');
+                          setAlertsOpen(false);
+                        } else {
+                          handleNavigate(n.targetNav);
+                        }
+                      }}
+                      className={`w-full text-left border rounded-xl px-3 py-2.5 transition-colors cursor-pointer ${
+                        isRead
+                          ? 'border-slate-100 dark:border-[#1E2330] opacity-65 hover:opacity-100'
+                          : n.severity === 'critical'
+                          ? 'border-red-200 dark:border-red-900/50 bg-red-50/70 dark:bg-red-950/25'
+                          : 'border-amber-200 dark:border-amber-900/40 bg-amber-50/60 dark:bg-amber-950/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-900 dark:text-white truncate">{n.title}</span>
+                        {!isRead && <span className="h-2 w-2 rounded-full bg-[#4B56FF] shrink-0" />}
+                      </div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{n.message}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Main Column */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {alertsOpen && (
-            <div className="fixed right-4 sm:right-6 top-16 z-40 w-96 max-w-[calc(100vw-2rem)] animate-modal-in rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xl no-print">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 mb-3">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Bell className="h-3.5 w-3.5 text-[#9e6612]" /> Notification Center ({unreadNotificationsCount} unread)
-                </span>
-                <div className="flex items-center gap-2">
-                  {unreadNotificationsCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={store.markAllNotificationsRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-cyan-300 hover:underline cursor-pointer"
-                    >
-                      <CheckCheck className="h-3.5 w-3.5" /> Mark all read
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setAlertsOpen(false)}
-                    className="rounded-md p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-              {notifications.length === 0 ? (
-                <p className="text-xs text-slate-500 py-3 text-center">
-                  All stock, invoices, custody, and request notifications are clear.
-                </p>
-              ) : (
-                <div className="space-y-2 max-h-80 overflow-y-auto wru-scroll text-xs">
-                  {notifications.map((n) => {
-                    const isRead = state.readNotificationIds.includes(n.id);
-                    return (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => {
-                          store.markNotificationRead(n.id);
-                          if (n.targetItemId) {
-                            setDetailItemId(n.targetItemId);
-                            setActiveNav('inventory');
-                            setAlertsOpen(false);
-                          } else {
-                            handleNavigate(n.targetNav);
-                          }
-                        }}
-                        className={`w-full text-left border rounded-xl px-3 py-2 transition-colors cursor-pointer ${
-                          isRead
-                            ? 'border-slate-100 dark:border-slate-800 opacity-65 hover:opacity-100'
-                            : n.severity === 'critical'
-                            ? 'border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20'
-                            : 'border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/15'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-900 dark:text-white truncate">{n.title}</span>
-                          {!isRead && <span className="h-2 w-2 rounded-full bg-[#021d6b] dark:bg-cyan-400 shrink-0" />}
-                        </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">{n.message}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* API status: distinct from loading/empty/authorisation states */}
-          {store.apiStatus === 'error' && store.apiError && (
-            <div className="mx-1 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300 no-print">
+        {/* API status */}
+        {store.apiStatus === 'error' && store.apiError && (
+          <div className="px-4 sm:px-6 pt-2 no-print">
+            <div className="max-w-[1480px] mx-auto flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300">
               <span>{store.apiError}</span>
               <button
                 onClick={() => void store.retryApiLoad()}
@@ -623,40 +672,16 @@ export default function App() {
                 Retry
               </button>
             </div>
-          )}
-
-          {/* Breadcrumb Bar */}
-          <div className="px-1 pt-1.5 pb-4 flex items-center justify-between gap-4 no-print">
-            <div className="font-display text-[13px] font-semibold">
-              <button
-                onClick={() => {
-                  setSelectedDeptId(null);
-                  handleNavigate('dashboard');
-                }}
-                className="text-[#021d6b] dark:text-cyan-300 hover:underline cursor-pointer"
-              >
-                Home
-              </button>
-              <span className="mx-2 text-slate-400">-</span>
-              <span className="text-[#9e6612] dark:text-amber-400">{breadcrumbLabel}</span>
-            </div>
-            {activeNav === 'dashboard' && selectedDeptId !== null && (
-              <button
-                onClick={() => setSelectedDeptId(null)}
-                className="text-xs font-semibold text-[#021d6b] dark:text-cyan-300 hover:underline cursor-pointer"
-              >
-                Show All Departments
-              </button>
-            )}
           </div>
+        )}
 
-          {/* Viewport Content wrapped in per-view ErrorBoundary */}
-          <main className="flex-1 max-w-[1440px] w-full mx-auto">
-            {store.apiStatus === 'loading' ? (
-              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
-                Loading...
-              </div>
-            ) : (
+        {/* Main Viewport */}
+        <main className="flex-1 px-4 sm:px-6 py-4 max-w-[1480px] w-full mx-auto">
+          {store.apiStatus === 'loading' ? (
+            <div className="rounded-2xl border border-slate-200/90 dark:border-[#1E2330] bg-white dark:bg-[#10131A] p-10 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Loading inventory workspace...
+            </div>
+          ) : (
             <ErrorBoundary key={`${activeNav}-${detailItemId ?? 'list'}`} scope={breadcrumbLabel}>
               {detailItem ? (
                 <ItemDetailView
@@ -925,20 +950,19 @@ export default function App() {
                 </>
               )}
             </ErrorBoundary>
-            )}
-          </main>
+          )}
+        </main>
 
-          <footer className="mt-6 pt-3 pb-1 px-1 text-[11px] font-medium text-[#a33b2e] dark:text-amber-400/80 no-print">
-            Copyright Werabe University 2026. All Rights Reserved.
-          </footer>
-        </div>
+        <footer className="px-4 sm:px-6 pb-4 pt-2 max-w-[1480px] w-full mx-auto text-[11px] font-medium text-slate-500 dark:text-slate-500 no-print">
+          Copyright © Werabe University 2026. All Rights Reserved.
+        </footer>
       </div>
 
       {/* Toast Notification */}
       {toast && (
         <div
           className={`fixed bottom-5 right-5 z-50 animate-modal-in rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-xl no-print ${
-            toast.tone === 'error' ? 'bg-red-600' : 'bg-[#0b2c66] dark:bg-sky-700'
+            toast.tone === 'error' ? 'bg-red-600' : 'bg-[#4B56FF]'
           }`}
         >
           {toast.text}
@@ -947,7 +971,7 @@ export default function App() {
 
       {/* Quick Edit Item Modal triggered from ItemDetailView */}
       {editingDetailItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs no-print">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs no-print">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -959,16 +983,16 @@ export default function App() {
               }
               setEditingDetailItem(null);
             }}
-            className="animate-modal-in w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-3.5 text-xs"
+            className="animate-modal-in w-full max-w-lg rounded-2xl border border-slate-200 dark:border-[#1E2330] bg-white dark:bg-[#10131A] p-6 shadow-2xl space-y-3.5 text-xs"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1E2330] pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Edit Asset: {editingDetailItem.itemCode}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDetailItem(null)}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1053,19 +1077,21 @@ export default function App() {
               </div>
             </div>
             {detailEditError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">{detailEditError}</div>
+              <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 px-3 py-2 text-red-700 dark:text-red-300">
+                {detailEditError}
+              </div>
             )}
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEditingDetailItem(null)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="rounded-xl border border-slate-200 dark:border-[#23293A] px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-[#021d6b] hover:bg-[#052a8f] px-4 py-2 font-semibold text-white cursor-pointer"
+                className="wru-btn-primary rounded-xl px-4 py-2 font-semibold cursor-pointer"
               >
                 Save Changes
               </button>
@@ -1076,16 +1102,16 @@ export default function App() {
 
       {/* Logout Confirmation Modal */}
       {logoutModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs no-print">
-          <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs no-print">
+          <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-slate-200 dark:border-[#1E2330] bg-white dark:bg-[#10131A] p-6 shadow-2xl">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Sign Out</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               Sign out of Werabe University Inventory Management System?
             </p>
             <div className="mt-5 flex justify-end gap-2.5 text-xs">
               <button
                 onClick={() => setLogoutModalOpen(false)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-xl border border-slate-200 dark:border-[#23293A] px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#161B26] cursor-pointer"
               >
                 Cancel
               </button>
