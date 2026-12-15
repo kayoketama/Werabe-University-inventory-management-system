@@ -119,7 +119,10 @@ public class StockMovementPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_" + mode.txType.toLowerCase()));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 
@@ -164,7 +167,7 @@ public class StockMovementPanel extends JPanel implements RefreshablePanel {
             addField(fields, gbc, r++, "Supplier:", supplierCombo);
             addField(fields, gbc, r++, "Reference / GRN #:", referenceField);
         } else {
-            addField(fields, gbc, r++, "Department:", deptCombo);
+            addField(fields, gbc, r++, "Department *:", deptCombo);
             addField(fields, gbc, r++, "Requested By:", requestedByField);
             addField(fields, gbc, r++, "Purpose:", purposeField);
         }
@@ -204,11 +207,16 @@ public class StockMovementPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var itemsFut = SwingWorkerHelper.safeListAsync(() -> services.getInventoryService().getAllItems());
+                    var supsFut = SwingWorkerHelper.safeListAsync(() -> services.getSupplierService().getAll());
+                    var deptsFut = SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll());
+                    var txsFut = SwingWorkerHelper.safeListAsync(() -> services.getStockService().getTransactions());
+
                     StockBundle bundle = new StockBundle();
-                    bundle.items = safeList(() -> services.getInventoryService().getAllItems());
-                    bundle.suppliers = safeList(() -> services.getSupplierService().getAll());
-                    bundle.departments = safeList(() -> services.getDepartmentService().getAll());
-                    bundle.transactions = safeList(() -> services.getStockService().getTransactions());
+                    bundle.items = SwingWorkerHelper.await(itemsFut);
+                    bundle.suppliers = SwingWorkerHelper.await(supsFut);
+                    bundle.departments = SwingWorkerHelper.await(deptsFut);
+                    bundle.transactions = SwingWorkerHelper.await(txsFut);
                     return bundle;
                 },
                 bundle -> {
@@ -249,6 +257,14 @@ public class StockMovementPanel extends JPanel implements RefreshablePanel {
             if (selectedItem == null || selectedItem.getId() == null) {
                 throw new IllegalArgumentException("Please select an inventory item.");
             }
+            DepartmentDto selectedDept = null;
+            if (mode == Mode.STOCK_OUT) {
+                selectedDept = (DepartmentDto) deptCombo.getSelectedItem();
+                if (selectedDept == null || selectedDept.getId() == null) {
+                    throw new IllegalArgumentException("Please select a receiving department.");
+                }
+            }
+            final DepartmentDto finalDept = selectedDept;
             int qty = InputValidator.parsePositiveInt(qtyField.getText(), "Quantity");
             String date = InputValidator.requireNonBlank(dateField.getText(), "Date");
             String notes = notesArea.getText().trim();
@@ -269,12 +285,10 @@ public class StockMovementPanel extends JPanel implements RefreshablePanel {
                                     notes
                             );
                         } else {
-                            DepartmentDto dept = (DepartmentDto) deptCombo.getSelectedItem();
-                            Long deptId = dept != null ? dept.getId() : null;
                             return services.getStockService().recordStockOut(
                                     selectedItem.getId(),
                                     qty,
-                                    deptId,
+                                    finalDept.getId(),
                                     requestedByField.getText().trim(),
                                     purposeField.getText().trim(),
                                     date,

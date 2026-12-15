@@ -7,11 +7,18 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import java.awt.Component;
 import java.awt.Cursor;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
- * Executes REST API calls off the Swing Event Dispatch Thread (EDT)
+ * Executes REST API calls off the Swing Event Dispatch Thread (EDT),
+ * provides a shared bounded daemon executor for parallel requests,
  * and surfaces errors cleanly to the user without leaking stack traces.
  */
 public final class SwingWorkerHelper {
@@ -21,7 +28,62 @@ public final class SwingWorkerHelper {
         T get() throws ApiException;
     }
 
+    private static final AtomicInteger THREAD_COUNTER = new AtomicInteger(1);
+    private static final ExecutorService IO_EXECUTOR = Executors.newFixedThreadPool(
+            Math.min(8, Math.max(4, Runtime.getRuntime().availableProcessors())),
+            runnable -> {
+                Thread t = new Thread(runnable, "werabe-api-worker-" + THREAD_COUNTER.getAndIncrement());
+                t.setDaemon(true);
+                return t;
+            }
+    );
+
     private SwingWorkerHelper() {}
+
+    public static ExecutorService executor() {
+        return IO_EXECUTOR;
+    }
+
+    public static <T> CompletableFuture<T> supplyAsync(ApiSupplier<T> supplier) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return supplier.get();
+            } catch (ApiException ex) {
+                throw new CompletionException(ex);
+            }
+        }, IO_EXECUTOR);
+    }
+
+    public static <T> CompletableFuture<List<T>> safeListAsync(ApiSupplier<List<T>> supplier) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                List<T> result = supplier.get();
+                return result == null ? List.of() : result;
+            } catch (ApiException ex) {
+                if (ex.getStatusCode() == 403 || ex.getStatusCode() == 404 || ex.getStatusCode() == 405) {
+                    return List.of();
+                }
+                throw new CompletionException(ex);
+            }
+        }, IO_EXECUTOR);
+    }
+
+    public static <T> T await(CompletableFuture<T> future) throws ApiException {
+        try {
+            return future.join();
+        } catch (CompletionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof ApiException apiEx) {
+                throw apiEx;
+            }
+            throw new ApiException(
+                    cause != null && cause.getMessage() != null ? cause.getMessage() : "Unexpected API execution failure.",
+                    0,
+                    false,
+                    cause
+            );
+        }
+    }
 
     public static <T> void execute(
             Component owner,

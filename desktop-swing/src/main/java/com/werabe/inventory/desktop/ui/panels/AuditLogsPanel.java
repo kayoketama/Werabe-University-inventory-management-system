@@ -64,7 +64,10 @@ public class AuditLogsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.primaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_audit_logs"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 

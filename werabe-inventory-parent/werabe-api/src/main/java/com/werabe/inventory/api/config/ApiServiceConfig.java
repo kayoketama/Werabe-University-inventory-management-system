@@ -8,6 +8,7 @@ import com.werabe.inventory.dao.DepartmentDAO;
 import com.werabe.inventory.dao.EmployeeDAO;
 import com.werabe.inventory.dao.IssueDAO;
 import com.werabe.inventory.dao.ItemDAO;
+import com.werabe.inventory.dao.LocationDAO;
 import com.werabe.inventory.dao.PermissionDAO;
 import com.werabe.inventory.dao.PurchaseDAO;
 import com.werabe.inventory.dao.ReportDAO;
@@ -98,6 +99,11 @@ public class ApiServiceConfig {
     @Bean
     public DepartmentDAO departmentDAO(ConnectionProvider connectionProvider) {
         return new DepartmentDAO(connectionProvider);
+    }
+
+    @Bean
+    public LocationDAO locationDAO(ConnectionProvider connectionProvider) {
+        return new LocationDAO(connectionProvider);
     }
 
     @Bean

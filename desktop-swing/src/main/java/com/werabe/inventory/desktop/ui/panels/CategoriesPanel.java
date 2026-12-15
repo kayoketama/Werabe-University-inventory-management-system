@@ -80,7 +80,10 @@ public class CategoriesPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_categories"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 

@@ -20,16 +20,19 @@ import com.werabe.inventory.desktop.ui.panels.SuppliersPanel;
 import com.werabe.inventory.desktop.ui.panels.UsersAndRolesPanel;
 import com.werabe.inventory.desktop.util.UiTheme;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
@@ -40,6 +43,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.LinkedHashMap;
@@ -83,7 +88,23 @@ public class MainFrame extends JFrame {
         add(buildFooter(), BorderLayout.SOUTH);
 
         registerAuthorizedModules();
+        registerShortcuts();
         navigateTo("DASHBOARD");
+    }
+
+    private void registerShortcuts() {
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "refreshActiveModule");
+        getRootPane().getActionMap().put("refreshActiveModule", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                services.getApiClient().invalidateCache();
+                JPanel activePanel = modulePanels.get(activeKey);
+                if (activePanel instanceof RefreshablePanel refreshable) {
+                    refreshable.refreshData();
+                }
+            }
+        });
     }
 
     private JPanel buildTopHeader() {
@@ -338,7 +359,7 @@ public class MainFrame extends JFrame {
         left.setFont(UiTheme.FONT_SMALL);
         left.setForeground(UiTheme.TEXT_MUTED);
 
-        JLabel right = new JLabel("Connected API: " + services.getConfig().getApiBaseUrl());
+        JLabel right = new JLabel("Connected API: " + services.getApiClient().getBaseUrl() + "  |  Press F5 to Refresh");
         right.setFont(UiTheme.FONT_SMALL);
         right.setForeground(UiTheme.TEXT_MUTED);
 

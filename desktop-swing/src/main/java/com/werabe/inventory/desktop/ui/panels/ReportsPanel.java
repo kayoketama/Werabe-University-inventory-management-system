@@ -70,7 +70,10 @@ public class ReportsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.successButton("Export CSV");
         JButton printBtn = UiTheme.secondaryButton("Print");
 
-        generateBtn.addActionListener(e -> refreshData());
+        generateBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         exportBtn.addActionListener(e -> exportCurrentReport());
         printBtn.addActionListener(e -> printReport());
 

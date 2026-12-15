@@ -79,18 +79,12 @@ public class AuthService {
                 permissions
         );
         sessionContext.startSession(response.getToken(), session);
+        apiClient.invalidateCache();
         return session;
     }
 
     public void logout() {
-        try {
-            if (sessionContext.isAuthenticated()) {
-                apiClient.postVoid("/api/auth/logout", null);
-            }
-        } catch (ApiException ignored) {
-            // Stateless JWT logout may return 404/204; always clear local session
-        } finally {
-            sessionContext.clear();
-        }
+        sessionContext.clear();
+        apiClient.invalidateCache();
     }
 }

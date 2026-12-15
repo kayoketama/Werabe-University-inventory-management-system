@@ -109,7 +109,10 @@ public class UsersAndRolesPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export Users CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, usersTable, "werabe_users"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 
@@ -214,10 +217,14 @@ public class UsersAndRolesPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var usersFut = SwingWorkerHelper.safeListAsync(() -> services.getUserService().getAllUsers());
+                    var deptsFut = SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll());
+                    var rolesFut = SwingWorkerHelper.safeListAsync(() -> services.getUserService().getRolesAndPermissions());
+
                     UsersBundle b = new UsersBundle();
-                    b.users = safeList(() -> services.getUserService().getAllUsers());
-                    b.departments = safeList(() -> services.getDepartmentService().getAll());
-                    b.roles = safeList(() -> services.getUserService().getRolesAndPermissions());
+                    b.users = SwingWorkerHelper.await(usersFut);
+                    b.departments = SwingWorkerHelper.await(deptsFut);
+                    b.roles = SwingWorkerHelper.await(rolesFut);
                     return b;
                 },
                 b -> {

@@ -109,7 +109,10 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
         statusLabel.setFont(UiTheme.FONT_SMALL);
         statusLabel.setForeground(UiTheme.TEXT_MUTED);
         JButton refreshBtn = UiTheme.primaryButton("Refresh Dashboard");
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         actions.add(statusLabel);
         actions.add(Box.createHorizontalStrut(8));
         actions.add(refreshBtn);
@@ -285,26 +288,49 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
     private DashboardPayload fetchDashboardPayload() throws ApiException {
         DashboardPayload payload = new DashboardPayload();
 
-        DashboardSummary summary = null;
-        try {
-            summary = services.getDashboardService().getSummary();
-        } catch (ApiException ex) {
-            if (ex.getStatusCode() != 404 && ex.getStatusCode() != 403) {
+        var summaryFut = SwingWorkerHelper.supplyAsync(() -> {
+            try {
+                return services.getDashboardService().getSummary();
+            } catch (ApiException ex) {
+                if (ex.getStatusCode() == 404 || ex.getStatusCode() == 403) {
+                    return null;
+                }
                 throw ex;
             }
-        }
+        });
+        var itemsFut = SwingWorkerHelper.safeListAsync(() -> services.getInventoryService().getAllItems());
+        var txsFut = SwingWorkerHelper.safeListAsync(() -> services.getStockService().getTransactions());
 
-        List<ItemDto> items = safeList(() -> services.getInventoryService().getAllItems());
-        List<StockTransactionDto> txs = safeList(() -> services.getStockService().getTransactions());
-        List<DepartmentDto> depts = safeList(() -> services.getDepartmentService().getAll());
-        List<SupplierDto> suppliers = safeList(() -> services.getSupplierService().getAll());
-        List<IssuedItemDto> issued = safeList(() -> services.getAssetLifecycleService().getIssuedItems());
-        List<DamagedItemDto> damaged = safeList(() -> services.getAssetLifecycleService().getDamagedItems());
-        List<InventoryRequestDto> requests = safeList(() -> services.getRequestService().getAll());
+        DashboardSummary summary = SwingWorkerHelper.await(summaryFut);
+        List<ItemDto> items = SwingWorkerHelper.await(itemsFut);
+        List<StockTransactionDto> txs = SwingWorkerHelper.await(txsFut);
 
         if (summary == null) {
             summary = new DashboardSummary();
         }
+
+        boolean needDepts = summary.getTotalDepartments() == 0;
+        boolean needSuppliers = summary.getTotalSuppliers() == 0;
+        boolean needIssued = summary.getIssuedItems() == 0;
+        boolean needDamaged = summary.getDamagedItems() == 0;
+
+        var deptsFut = needDepts
+                ? SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll())
+                : java.util.concurrent.CompletableFuture.completedFuture(List.<DepartmentDto>of());
+        var suppliersFut = needSuppliers
+                ? SwingWorkerHelper.safeListAsync(() -> services.getSupplierService().getAll())
+                : java.util.concurrent.CompletableFuture.completedFuture(List.<SupplierDto>of());
+        var issuedFut = needIssued
+                ? SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getIssuedItems())
+                : java.util.concurrent.CompletableFuture.completedFuture(List.<IssuedItemDto>of());
+        var damagedFut = needDamaged
+                ? SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getDamagedItems())
+                : java.util.concurrent.CompletableFuture.completedFuture(List.<DamagedItemDto>of());
+
+        List<DepartmentDto> depts = SwingWorkerHelper.await(deptsFut);
+        List<SupplierDto> suppliers = SwingWorkerHelper.await(suppliersFut);
+        List<IssuedItemDto> issued = SwingWorkerHelper.await(issuedFut);
+        List<DamagedItemDto> damaged = SwingWorkerHelper.await(damagedFut);
 
         if (!items.isEmpty()) {
             if (summary.getTotalItems() == 0) summary.setTotalItems(items.size());
@@ -360,11 +386,6 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
         if (summary.getTotalSuppliers() == 0 && !suppliers.isEmpty()) {
             summary.setTotalSuppliers(suppliers.size());
         }
-        if (summary.getPendingRequests() == 0 && !requests.isEmpty()) {
-            summary.setPendingRequests((int) requests.stream()
-                    .filter(r -> "Pending".equalsIgnoreCase(r.getApprovalStatus()))
-                    .count());
-        }
 
         payload.summary = summary;
         payload.lowStockItems = items.stream()
@@ -373,17 +394,6 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
                 .toList();
         payload.recentTransactions = txs;
         return payload;
-    }
-
-    private <T> List<T> safeList(SwingWorkerHelper.ApiSupplier<List<T>> call) throws ApiException {
-        try {
-            return call.get();
-        } catch (ApiException ex) {
-            if (ex.getStatusCode() == 403 || ex.getStatusCode() == 404) {
-                return List.of();
-            }
-            throw ex;
-        }
     }
 
     private static String safe(String val) {

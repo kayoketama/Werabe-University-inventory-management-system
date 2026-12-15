@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.prefs.Preferences;
 
 /**
  * Centralized configuration loader for the Werabe University Swing desktop client.
@@ -16,12 +17,16 @@ import java.util.Properties;
  * 1. JVM System property (-Dapi.base.url=... or -DAPI_BASE_URL=...)
  * 2. OS Environment variable (API_BASE_URL or WERABE_API_BASE_URL)
  * 3. Local .env file (.env or desktop-swing/.env)
- * 4. Classpath resource /config/app.properties (default production URL)
+ * 4. Saved desktop user preference (when using loadForDesktop())
+ * 5. Classpath resource /config/app.properties (default production URL)
  */
 public final class AppConfig {
 
-    private static final String DEFAULT_API_BASE_URL = "https://werabe-api-production.up.railway.app";
+    public static final String DEFAULT_API_BASE_URL = "https://werabe-api-production.up.railway.app";
+    public static final String LOCAL_API_BASE_URL = "http://localhost:18080";
+    public static final String ALT_LOCAL_API_BASE_URL = "http://localhost:8080";
     private static final int DEFAULT_TIMEOUT_SECONDS = 20;
+    private static final String PREF_API_BASE_URL = "apiBaseUrl";
 
     private final String apiBaseUrl;
     private final int timeoutSeconds;
@@ -34,6 +39,14 @@ public final class AppConfig {
     }
 
     public static AppConfig load() {
+        return loadInternal(false);
+    }
+
+    public static AppConfig loadForDesktop() {
+        return loadInternal(true);
+    }
+
+    private static AppConfig loadInternal(boolean useSavedPreference) {
         Properties props = new Properties();
         try (InputStream in = AppConfig.class.getResourceAsStream("/config/app.properties")) {
             if (in != null) {
@@ -45,12 +58,21 @@ public final class AppConfig {
 
         Map<String, String> dotEnv = loadDotEnv();
 
-        String baseUrl = firstNonBlank(
+        String explicitOverride = firstNonBlank(
                 System.getProperty("api.base.url"),
                 System.getProperty("API_BASE_URL"),
                 System.getenv("API_BASE_URL"),
                 System.getenv("WERABE_API_BASE_URL"),
-                dotEnv.get("API_BASE_URL"),
+                dotEnv.get("API_BASE_URL")
+        );
+
+        String savedPreference = useSavedPreference && explicitOverride == null
+                ? getSavedPreferredBaseUrl()
+                : null;
+
+        String baseUrl = firstNonBlank(
+                explicitOverride,
+                savedPreference,
                 props.getProperty("api.base.url"),
                 DEFAULT_API_BASE_URL
         );
@@ -83,6 +105,26 @@ public final class AppConfig {
         return new AppConfig(baseUrl, DEFAULT_TIMEOUT_SECONDS, "WERABE UNIVERSITY — Inventory Management System");
     }
 
+    public static String getSavedPreferredBaseUrl() {
+        try {
+            String val = Preferences.userNodeForPackage(AppConfig.class).get(PREF_API_BASE_URL, null);
+            return (val == null || val.isBlank()) ? null : normalizeBaseUrl(val);
+        } catch (SecurityException ignored) {
+            return null;
+        }
+    }
+
+    public static void savePreferredBaseUrl(String baseUrl) {
+        if (baseUrl == null || baseUrl.isBlank()) {
+            return;
+        }
+        try {
+            Preferences.userNodeForPackage(AppConfig.class).put(PREF_API_BASE_URL, normalizeBaseUrl(baseUrl));
+        } catch (SecurityException ignored) {
+            // Ignore restricted OS preferences environments
+        }
+    }
+
     public String getApiBaseUrl() {
         return apiBaseUrl;
     }
@@ -95,8 +137,11 @@ public final class AppConfig {
         return appName;
     }
 
-    private static String normalizeBaseUrl(String url) {
+    public static String normalizeBaseUrl(String url) {
         String trimmed = url == null ? DEFAULT_API_BASE_URL : url.trim();
+        if (trimmed.isEmpty()) {
+            trimmed = DEFAULT_API_BASE_URL;
+        }
         while (trimmed.endsWith("/")) {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }

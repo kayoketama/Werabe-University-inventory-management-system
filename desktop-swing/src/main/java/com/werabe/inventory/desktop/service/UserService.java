@@ -23,15 +23,35 @@ public class UserService {
     }
 
     public UserDto createUser(UserDto user) throws ApiException {
-        return apiClient.post("/api/users", user, UserDto.class);
+        return apiClient.post("/api/users", toUserPayload(user, true), UserDto.class);
     }
 
     public UserDto updateUser(long id, UserDto user) throws ApiException {
-        return apiClient.put("/api/users/" + id, user, UserDto.class);
+        return apiClient.put("/api/users/" + id, toUserPayload(user, false), UserDto.class);
     }
 
     public void deleteUser(long id) throws ApiException {
         apiClient.delete("/api/users/" + id);
+    }
+
+    private static java.util.Map<String, Object> toUserPayload(UserDto user, boolean includeCredentials) {
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        if (includeCredentials) {
+            payload.put("username", user.getUsername());
+            if (user.getPassword() != null && !user.getPassword().isBlank()) {
+                payload.put("password", user.getPassword());
+            }
+        }
+        payload.put("fullName", user.getFullName());
+        payload.put("email", user.getEmail());
+        payload.put("phone", user.getPhone());
+        if (user.getDepartmentId() != null) {
+            payload.put("departmentId", user.getDepartmentId());
+        }
+        payload.put("status", user.getStatus());
+        payload.put("roleName", user.getRole());
+        payload.put("role", user.getRole());
+        return payload;
     }
 
     public List<RolePermissionDto> getRolesAndPermissions() throws ApiException {

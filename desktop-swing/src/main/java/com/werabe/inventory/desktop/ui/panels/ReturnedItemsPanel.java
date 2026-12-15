@@ -95,7 +95,10 @@ public class ReturnedItemsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_returned_items"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 
@@ -175,9 +178,12 @@ public class ReturnedItemsPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var returnedFut = SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getReturnedItems());
+                    var issuedFut = SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getIssuedItems());
+
                     ReturnedBundle b = new ReturnedBundle();
-                    b.returned = safeList(() -> services.getAssetLifecycleService().getReturnedItems());
-                    b.issued = safeList(() -> services.getAssetLifecycleService().getIssuedItems());
+                    b.returned = SwingWorkerHelper.await(returnedFut);
+                    b.issued = SwingWorkerHelper.await(issuedFut);
                     return b;
                 },
                 b -> {

@@ -21,10 +21,17 @@ public class StockService {
 
     public List<StockTransactionDto> getTransactions() throws ApiException {
         try {
-            return apiClient.getList("/api/stock/transactions", StockTransactionDto.class);
+            return apiClient.getList("/api/stock", StockTransactionDto.class);
         } catch (ApiException ex) {
-            if (ex.getStatusCode() == 404) {
-                return apiClient.getList("/api/stock-transactions", StockTransactionDto.class);
+            if (ex.getStatusCode() == 404 || ex.getStatusCode() == 405) {
+                try {
+                    return apiClient.getList("/api/stock/transactions", StockTransactionDto.class);
+                } catch (ApiException ex2) {
+                    if (ex2.getStatusCode() == 404 || ex2.getStatusCode() == 405) {
+                        return apiClient.getList("/api/stock-transactions", StockTransactionDto.class);
+                    }
+                    throw ex2;
+                }
             }
             throw ex;
         }

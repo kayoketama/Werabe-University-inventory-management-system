@@ -99,7 +99,10 @@ public class IssuedItemsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_issued_items"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 
@@ -182,11 +185,16 @@ public class IssuedItemsPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var issuedFut = SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getIssuedItems());
+                    var itemsFut = SwingWorkerHelper.safeListAsync(() -> services.getInventoryService().getAllItems());
+                    var empsFut = SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getEmployees());
+                    var deptsFut = SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll());
+
                     IssuedBundle b = new IssuedBundle();
-                    b.issued = safeList(() -> services.getAssetLifecycleService().getIssuedItems());
-                    b.items = safeList(() -> services.getInventoryService().getAllItems());
-                    b.employees = safeList(() -> services.getAssetLifecycleService().getEmployees());
-                    b.departments = safeList(() -> services.getDepartmentService().getAll());
+                    b.issued = SwingWorkerHelper.await(issuedFut);
+                    b.items = SwingWorkerHelper.await(itemsFut);
+                    b.employees = SwingWorkerHelper.await(empsFut);
+                    b.departments = SwingWorkerHelper.await(deptsFut);
                     return b;
                 },
                 b -> {

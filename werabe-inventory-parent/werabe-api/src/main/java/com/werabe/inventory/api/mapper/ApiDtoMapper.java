@@ -7,6 +7,7 @@ import com.werabe.inventory.api.dto.department.DepartmentResponse;
 import com.werabe.inventory.api.dto.employee.EmployeeResponse;
 import com.werabe.inventory.api.dto.issue.IssueResponse;
 import com.werabe.inventory.api.dto.item.ItemResponse;
+import com.werabe.inventory.api.dto.location.LocationResponse;
 import com.werabe.inventory.api.dto.permission.PermissionResponse;
 import com.werabe.inventory.api.dto.report.ReportResponse;
 import com.werabe.inventory.api.dto.role.RoleResponse;
@@ -25,6 +26,7 @@ import com.werabe.inventory.model.Employee;
 import com.werabe.inventory.model.InventoryRequest;
 import com.werabe.inventory.model.IssuedItem;
 import com.werabe.inventory.model.Item;
+import com.werabe.inventory.model.Location;
 import com.werabe.inventory.model.Permission;
 import com.werabe.inventory.model.Purchase;
 import com.werabe.inventory.model.Role;
@@ -371,6 +373,20 @@ public final class ApiDtoMapper {
 
     public static List<PermissionResponse> toPermissionResponses(List<Permission> permissions) {
         return permissions.stream().map(ApiDtoMapper::toPermissionResponse).toList();
+    }
+
+    public static LocationResponse toLocationResponse(Location location) {
+        return new LocationResponse(
+                location.getLocationId(),
+                location.getBuildingName(),
+                location.getRoomNumber(),
+                location.getCampusZone(),
+                location.getDescription()
+        );
+    }
+
+    public static List<LocationResponse> toLocationResponses(List<Location> locations) {
+        return locations.stream().map(ApiDtoMapper::toLocationResponse).toList();
     }
 
     private static Map<String, Integer> copyMap(Map<String, Integer> source) {

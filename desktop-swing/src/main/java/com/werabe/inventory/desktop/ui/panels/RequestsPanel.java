@@ -95,7 +95,10 @@ public class RequestsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_requests"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         approveBtn.addActionListener(e -> handleApprove());
         rejectBtn.addActionListener(e -> handleReject());
         completeBtn.addActionListener(e -> handleComplete());
@@ -191,10 +194,14 @@ public class RequestsPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var reqFut = SwingWorkerHelper.safeListAsync(() -> services.getRequestService().getAll());
+                    var itemsFut = SwingWorkerHelper.safeListAsync(() -> services.getInventoryService().getAllItems());
+                    var deptsFut = SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll());
+
                     RequestBundle bundle = new RequestBundle();
-                    bundle.requests = safeList(() -> services.getRequestService().getAll());
-                    bundle.items = safeList(() -> services.getInventoryService().getAllItems());
-                    bundle.departments = safeList(() -> services.getDepartmentService().getAll());
+                    bundle.requests = SwingWorkerHelper.await(reqFut);
+                    bundle.items = SwingWorkerHelper.await(itemsFut);
+                    bundle.departments = SwingWorkerHelper.await(deptsFut);
                     return bundle;
                 },
                 bundle -> {

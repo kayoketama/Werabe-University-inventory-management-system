@@ -97,7 +97,10 @@ public class DamagedItemsPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_damaged_items"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         btns.add(exportBtn);
         btns.add(refreshBtn);
 
@@ -179,9 +182,12 @@ public class DamagedItemsPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var damagedFut = SwingWorkerHelper.safeListAsync(() -> services.getAssetLifecycleService().getDamagedItems());
+                    var itemsFut = SwingWorkerHelper.safeListAsync(() -> services.getInventoryService().getAllItems());
+
                     DamagedBundle b = new DamagedBundle();
-                    b.damaged = safeList(() -> services.getAssetLifecycleService().getDamagedItems());
-                    b.items = safeList(() -> services.getInventoryService().getAllItems());
+                    b.damaged = SwingWorkerHelper.await(damagedFut);
+                    b.items = SwingWorkerHelper.await(itemsFut);
                     return b;
                 },
                 b -> {

@@ -20,7 +20,7 @@ public final class Main {
 
     public static void main(String[] args) {
         UiTheme.installLookAndFeel();
-        AppConfig config = AppConfig.load();
+        AppConfig config = AppConfig.loadForDesktop();
         ServiceRegistry services = new ServiceRegistry(config);
 
         SwingUtilities.invokeLater(() -> {

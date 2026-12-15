@@ -32,37 +32,35 @@ public class RequestService {
         if (approvedQty != null) body.put("approvedQuantity", approvedQty);
         if (remarks != null && !remarks.isBlank()) body.put("remarks", remarks);
         body.put("status", "Approved");
-        try {
-            return apiClient.put("/api/requests/" + id + "/approve", body, InventoryRequestDto.class);
-        } catch (ApiException ex) {
-            if (ex.getStatusCode() == 404 || ex.getStatusCode() == 405) {
-                return apiClient.patch("/api/requests/" + id + "/status", body, InventoryRequestDto.class);
-            }
-            throw ex;
-        }
+        return executeAction("/api/requests/" + id + "/approve", "/api/requests/" + id + "/status", body);
     }
 
     public InventoryRequestDto reject(long id, String remarks) throws ApiException {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("remarks", remarks == null ? "" : remarks);
         body.put("status", "Rejected");
-        try {
-            return apiClient.put("/api/requests/" + id + "/reject", body, InventoryRequestDto.class);
-        } catch (ApiException ex) {
-            if (ex.getStatusCode() == 404 || ex.getStatusCode() == 405) {
-                return apiClient.patch("/api/requests/" + id + "/status", body, InventoryRequestDto.class);
-            }
-            throw ex;
-        }
+        return executeAction("/api/requests/" + id + "/reject", "/api/requests/" + id + "/status", body);
     }
 
     public InventoryRequestDto complete(long id) throws ApiException {
         Map<String, Object> body = Map.of("status", "Completed");
+        return executeAction("/api/requests/" + id + "/complete", "/api/requests/" + id + "/status", body);
+    }
+
+    private InventoryRequestDto executeAction(String actionPath, String patchPath, Map<String, Object> body)
+            throws ApiException {
         try {
-            return apiClient.put("/api/requests/" + id + "/complete", body, InventoryRequestDto.class);
+            return apiClient.post(actionPath, body, InventoryRequestDto.class);
         } catch (ApiException ex) {
             if (ex.getStatusCode() == 404 || ex.getStatusCode() == 405) {
-                return apiClient.patch("/api/requests/" + id + "/status", body, InventoryRequestDto.class);
+                try {
+                    return apiClient.put(actionPath, body, InventoryRequestDto.class);
+                } catch (ApiException ex2) {
+                    if (ex2.getStatusCode() == 404 || ex2.getStatusCode() == 405) {
+                        return apiClient.patch(patchPath, body, InventoryRequestDto.class);
+                    }
+                    throw ex2;
+                }
             }
             throw ex;
         }

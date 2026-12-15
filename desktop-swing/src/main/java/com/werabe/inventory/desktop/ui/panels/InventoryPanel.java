@@ -120,7 +120,10 @@ public class InventoryPanel extends JPanel implements RefreshablePanel {
         JButton exportBtn = UiTheme.secondaryButton("Export CSV");
         JButton refreshBtn = UiTheme.secondaryButton("Refresh");
         exportBtn.addActionListener(e -> CsvExporter.exportTable(this, table, "werabe_inventory_items"));
-        refreshBtn.addActionListener(e -> refreshData());
+        refreshBtn.addActionListener(e -> {
+            services.getApiClient().invalidateCache();
+            refreshData();
+        });
         addBtn.addActionListener(e -> openItemDialog(null));
         editBtn.addActionListener(e -> editSelectedItem());
         deleteBtn.addActionListener(e -> deleteSelectedItem());
@@ -188,12 +191,18 @@ public class InventoryPanel extends JPanel implements RefreshablePanel {
         SwingWorkerHelper.execute(
                 this,
                 () -> {
+                    var itemsFut = SwingWorkerHelper.supplyAsync(() -> services.getInventoryService().getAllItems());
+                    var catsFut = SwingWorkerHelper.safeListAsync(() -> services.getCategoryService().getAll());
+                    var deptsFut = SwingWorkerHelper.safeListAsync(() -> services.getDepartmentService().getAll());
+                    var supsFut = SwingWorkerHelper.safeListAsync(() -> services.getSupplierService().getAll());
+                    var locsFut = SwingWorkerHelper.safeListAsync(() -> services.getLocationService().getAll());
+
                     InventoryDataBundle bundle = new InventoryDataBundle();
-                    bundle.items = services.getInventoryService().getAllItems();
-                    bundle.categories = safeList(() -> services.getCategoryService().getAll());
-                    bundle.departments = safeList(() -> services.getDepartmentService().getAll());
-                    bundle.suppliers = safeList(() -> services.getSupplierService().getAll());
-                    bundle.locations = safeList(() -> services.getLocationService().getAll());
+                    bundle.items = SwingWorkerHelper.await(itemsFut);
+                    bundle.categories = SwingWorkerHelper.await(catsFut);
+                    bundle.departments = SwingWorkerHelper.await(deptsFut);
+                    bundle.suppliers = SwingWorkerHelper.await(supsFut);
+                    bundle.locations = SwingWorkerHelper.await(locsFut);
                     return bundle;
                 },
                 bundle -> {
