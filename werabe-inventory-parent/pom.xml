@@ -25,6 +25,7 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <maven.compiler.release>21</maven.compiler.release>
+        <derby.version>10.17.1.0</derby.version>
         <spring-boot.version>3.5.3</spring-boot.version>
     </properties>
 

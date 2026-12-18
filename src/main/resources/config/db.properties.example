@@ -1,7 +1,26 @@
-# Werabe University Inventory Management System - Database Configuration
-# Copy this file to db.properties and set your local MySQL credentials.
-# Environment variables (WERABE_DB_URL, WERABE_DB_USER, WERABE_DB_PASSWORD) override these values.
+# Werabe University Inventory Management System (WUMS) — Database Configuration
+# Copy this file to db.properties and configure your local database settings.
+# Never commit db.properties or production credentials to version control.
+#
+# Environment variables override values in this file:
+#   MySQL:  DB_TYPE=mysql, WERABE_DB_URL, WERABE_DB_USER, WERABE_DB_PASSWORD
+#   Derby:  DB_TYPE=derby, DERBY_MODE=embedded|network, DERBY_DATABASE,
+#           DERBY_HOST, DERBY_PORT, DERBY_USER, DERBY_PASSWORD, DERBY_AUTO_INIT
 
+# Active engine: mysql (default / primary production) or derby (optional local dev/learning)
+db.type=mysql
+
+# --- MySQL (Primary Production Database) ---
 db.url=jdbc:mysql://localhost:3306/werabe_inventory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
 db.username=werabe_app
 db.password=CHANGE_ME_LOCAL_DB_PASSWORD
+
+# --- Apache Derby / Java DB (Optional Local Dev & Learning Database) ---
+# derby.mode=embedded   (or network for NetBeans Java DB Network Server)
+derby.mode=embedded
+derby.database=werabe_inventory
+derby.host=localhost
+derby.port=1527
+derby.user=
+derby.password=
+derby.autoInit=true

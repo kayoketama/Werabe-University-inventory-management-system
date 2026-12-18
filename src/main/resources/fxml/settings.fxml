@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
@@ -13,16 +15,35 @@
     <children>
         <Label text="System Settings &amp; Audit Trail" styleClass="page-title"/>
         <HBox spacing="16">
-            <VBox spacing="10" styleClass="card" prefWidth="360">
-                <Label text="Account Security" styleClass="chart-card-title"/>
-                <PasswordField fx:id="newPasswordField" promptText="New Password (min 8 chars)"/>
-                <PasswordField fx:id="confirmPasswordField" promptText="Confirm New Password"/>
-                <Button text="Update My Password" onAction="#handleChangePassword" styleClass="btn-primary" maxWidth="Infinity"/>
-                <Label fx:id="dbStatusLabel" text="MySQL Connection Status: Connected" styleClass="page-subtitle"/>
+            <VBox spacing="14" prefWidth="360">
+                <VBox spacing="10" styleClass="card">
+                    <Label text="Account Security" styleClass="chart-card-title"/>
+                    <PasswordField fx:id="newPasswordField" promptText="New Password (min 8 chars)"/>
+                    <PasswordField fx:id="confirmPasswordField" promptText="Confirm New Password"/>
+                    <Button text="Update My Password" onAction="#handleChangePassword" styleClass="btn-primary" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="8" styleClass="card">
+                    <Label text="Database Connection" styleClass="chart-card-title"/>
+                    <Label fx:id="dbTypeLabel" text="Database Type: MySQL" styleClass="page-subtitle"/>
+                    <Label fx:id="dbNameLabel" text="Database Name: werabe_inventory" styleClass="page-subtitle"/>
+                    <Label fx:id="dbStatusLabel" text="Connection Status: Checking..." styleClass="page-subtitle"/>
+                    <ComboBox fx:id="dbEngineCombo" maxWidth="Infinity" promptText="Select Database Engine"/>
+                    <TextField fx:id="dbNameField" promptText="Database Name or Derby Path (e.g. werabe_inventory)"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="dbHostField" promptText="Host (localhost)" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="dbPortField" promptText="Port" prefWidth="84"/>
+                    </HBox>
+                    <TextField fx:id="dbUserField" promptText="Database Username (optional for Embedded Derby)"/>
+                    <PasswordField fx:id="dbPasswordField" promptText="Database Password"/>
+                    <HBox spacing="8">
+                        <Button fx:id="testDbBtn" text="Test Connection" onAction="#handleTestDatabaseConnection" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="applyDbBtn" text="Save &amp; Switch" onAction="#handleSaveDatabaseSettings" styleClass="btn-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
             </VBox>
             <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
                 <Label text="Recent System Audit Logs" styleClass="chart-card-title"/>
-                <TableView fx:id="auditTable" prefHeight="380" VBox.vgrow="ALWAYS">
+                <TableView fx:id="auditTable" prefHeight="480" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colDate" text="Date" prefWidth="95"/>
                         <TableColumn fx:id="colTime" text="Time" prefWidth="85"/>

@@ -61,8 +61,8 @@ public class LocationDAO {
     public boolean existsByBuildingAndRoom(String buildingName, String roomNumber, Integer excludeLocationId)
             throws SQLException {
         String sql = excludeLocationId == null
-                ? "SELECT 1 FROM locations WHERE LOWER(building_name) = LOWER(?) AND LOWER(room_number) = LOWER(?) LIMIT 1"
-                : "SELECT 1 FROM locations WHERE LOWER(building_name) = LOWER(?) AND LOWER(room_number) = LOWER(?) AND location_id <> ? LIMIT 1";
+                ? "SELECT 1 FROM locations WHERE LOWER(building_name) = LOWER(?) AND LOWER(room_number) = LOWER(?)"
+                : "SELECT 1 FROM locations WHERE LOWER(building_name) = LOWER(?) AND LOWER(room_number) = LOWER(?) AND location_id <> ?";
         try (Connection conn = connections.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, buildingName);

@@ -137,8 +137,8 @@ public class ReportService {
                     List.of("Date", "Time", "User", "Action", "Description"),
                     reportDAO.runTabularQuery("""
                         SELECT action_date, action_time, username, action, description
-                        FROM audit_logs ORDER BY log_id DESC LIMIT 200
-                        """)
+                        FROM audit_logs ORDER BY log_id DESC
+                        """, 200)
             );
         };
     }

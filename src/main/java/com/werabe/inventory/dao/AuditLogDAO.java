@@ -43,11 +43,12 @@ public class AuditLogDAO {
         StringBuilder sql = new StringBuilder("SELECT * FROM audit_logs WHERE 1=1");
         if (startDate != null) sql.append(" AND action_date >= ?");
         if (endDate != null) sql.append(" AND action_date <= ?");
-        sql.append(" ORDER BY log_id DESC LIMIT 500");
+        sql.append(" ORDER BY log_id DESC");
 
         List<AuditLog> logs = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            ps.setMaxRows(500);
             int idx = 1;
             if (startDate != null) ps.setDate(idx++, Date.valueOf(startDate));
             if (endDate != null) ps.setDate(idx, Date.valueOf(endDate));

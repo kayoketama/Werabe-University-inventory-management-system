@@ -9,3 +9,6 @@ target/
 .env.*
 !.env.example
 .vercel
+derby.log
+werabe_inventory/
+

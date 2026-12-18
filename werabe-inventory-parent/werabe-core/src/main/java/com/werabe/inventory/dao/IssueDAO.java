@@ -156,7 +156,7 @@ public class IssueDAO {
         String sql = """
             UPDATE issued_items
             SET status = 'Overdue'
-            WHERE status = 'Active' AND expected_return_date IS NOT NULL AND expected_return_date < CURDATE()
+            WHERE status = 'Active' AND expected_return_date IS NOT NULL AND expected_return_date < CURRENT_DATE
             """;
         try (Connection conn = connections.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

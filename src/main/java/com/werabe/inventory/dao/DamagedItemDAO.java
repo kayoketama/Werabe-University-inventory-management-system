@@ -50,7 +50,7 @@ public class DamagedItemDAO {
             """;
         String updateItem = """
             UPDATE items
-            SET quantity = GREATEST(0, quantity - ?),
+            SET quantity = CASE WHEN (quantity - ?) < 0 THEN 0 ELSE (quantity - ?) END,
                 status = CASE
                     WHEN (quantity - ?) <= 0 THEN 'Damaged'
                     WHEN (quantity - ?) <= min_stock_level THEN 'Low Stock'
@@ -97,7 +97,8 @@ public class DamagedItemDAO {
                 ps.setInt(1, damaged.getQuantity());
                 ps.setInt(2, damaged.getQuantity());
                 ps.setInt(3, damaged.getQuantity());
-                ps.setInt(4, damaged.getItemId());
+                ps.setInt(4, damaged.getQuantity());
+                ps.setInt(5, damaged.getItemId());
                 ps.executeUpdate();
             }
 

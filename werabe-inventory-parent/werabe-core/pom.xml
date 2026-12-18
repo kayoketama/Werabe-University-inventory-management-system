@@ -19,7 +19,9 @@
 
     <properties>
         <mysql.version>8.4.0</mysql.version>
+        <derby.version>10.17.1.0</derby.version>
         <jbcrypt.version>0.4</jbcrypt.version>
+        <junit.version>5.10.2</junit.version>
     </properties>
 
     <dependencies>
@@ -30,12 +32,51 @@
             <version>${jbcrypt.version}</version>
         </dependency>
 
-        <!-- Runtime JDBC driver for the DAO layer. DAOs use java.sql directly. -->
+        <!-- Runtime MySQL JDBC driver (Primary Production Database). -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.version}</version>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- Apache Derby / Java DB JDBC drivers (Optional Local Dev & Learning Database). -->
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derby</artifactId>
+            <version>${derby.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derbyshared</artifactId>
+            <version>${derby.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derbytools</artifactId>
+            <version>${derby.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derbyclient</artifactId>
+            <version>${derby.version}</version>
+        </dependency>
+
+        <!-- Unit & Derby Integration Testing -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 </project>
