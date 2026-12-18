@@ -30,12 +30,6 @@ public final class DatabaseInitializer {
         return product != null && product.toLowerCase().contains("derby");
     }
 
-    public static boolean ensureInitialized(ConnectionProvider provider) throws SQLException {
-        try (Connection conn = provider.getConnection()) {
-            return ensureInitialized(conn);
-        }
-    }
-
     public static boolean ensureInitialized(Connection connection) throws SQLException {
         if (!isDerby(connection)) {
             return false;
