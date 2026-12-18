@@ -405,23 +405,42 @@ public final class DatabaseInitializer {
     private static void executeScript(Connection connection, String script) throws SQLException {
         List<String> statements = splitSqlStatements(script);
         boolean previousAutoCommit = connection.getAutoCommit();
+        int statementIndex = 0;
+        String currentLabel = "start";
         try {
             connection.setAutoCommit(false);
             try (Statement stmt = connection.createStatement()) {
                 for (String sql : statements) {
+                    statementIndex++;
+                    currentLabel = safeStatementLabel(sql);
                     stmt.execute(sql);
                 }
             }
             connection.commit();
         } catch (SQLException ex) {
             DatabaseConnection.rollbackQuietly(connection);
-            throw ex;
+            throw new SQLException(
+                    "Derby initialization failed at statement #" + statementIndex
+                            + " (" + currentLabel + ") [SQLState " + ex.getSQLState() + "]: " + ex.getMessage(),
+                    ex.getSQLState(),
+                    ex.getErrorCode(),
+                    ex
+            );
         } finally {
             try {
                 connection.setAutoCommit(previousAutoCommit);
             } catch (SQLException ignored) {
             }
         }
+    }
+
+    private static String safeStatementLabel(String sql) {
+        String compact = sql.replaceAll("\\s+", " ").trim();
+        String[] tokens = compact.split(" ");
+        if (tokens.length >= 3) {
+            return tokens[0] + " " + tokens[1] + " " + tokens[2];
+        }
+        return compact.length() > 60 ? compact.substring(0, 60) : compact;
     }
 
     private static void executeMissingDdlOnly(Connection connection, String script, Set<String> existingTables) throws SQLException {

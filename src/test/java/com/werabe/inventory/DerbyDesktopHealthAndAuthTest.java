@@ -89,6 +89,21 @@ class DerbyDesktopHealthAndAuthTest {
             assertTrue(DatabaseInitializer.isSchemaPresent(conn));
             assertTrue(DatabaseInitializer.hasAdminAccount(conn));
 
+            // Verify inventory_requests foreign keys referencing users share the same delete rule
+            java.sql.DatabaseMetaData meta = conn.getMetaData();
+            int fkUsersOnReq = 0;
+            java.util.Set<Short> deleteRules = new java.util.HashSet<>();
+            try (java.sql.ResultSet rs = meta.getImportedKeys(null, null, "INVENTORY_REQUESTS")) {
+                while (rs.next()) {
+                    if ("USERS".equalsIgnoreCase(rs.getString("PKTABLE_NAME"))) {
+                        fkUsersOnReq++;
+                        deleteRules.add(rs.getShort("DELETE_RULE"));
+                    }
+                }
+            }
+            assertEquals(2, fkUsersOnReq, "Expected both requester_id and approved_by FKs on INVENTORY_REQUESTS -> USERS");
+            assertEquals(1, deleteRules.size(), "Both INVENTORY_REQUESTS -> USERS foreign keys must share the same delete rule");
+
             // Re-running initialization must preserve existing data and be a no-op
             assertFalse(DatabaseInitializer.ensureInitialized(conn),
                     "Repeated initialization must not modify an already initialized Derby database");
@@ -143,22 +158,36 @@ class DerbyDesktopHealthAndAuthTest {
         AuthenticationService authService = new AuthenticationService();
         AuditLogDAO auditLogDAO = new AuditLogDAO();
 
+        // Verify seeded admin lookup & role/permission lookup WITHOUT modifying its password
         User admin = userDAO.findByUsername("admin").orElseThrow();
-        String testPass = "VerifyLogin@2026";
-        authService.changePassword(admin.getUserId(), testPass);
+        String seededAdminHash = admin.getPasswordHash();
+        assertEquals("ADMIN", admin.getRoleName());
+        assertEquals("Active", admin.getStatus());
+        Set<String> perms = userDAO.findPermissionsByUserId(admin.getUserId());
+        assertTrue(perms.contains("INVENTORY_VIEW"));
+        assertTrue(perms.contains("USER_ADMIN"));
 
-        User signedIn = authService.login("admin", testPass);
+        // Test full login/audit flow using a separate temporary test user (seeded admin hash untouched)
+        User testUser = new User();
+        testUser.setUsername("derby_test_admin");
+        testUser.setFullName("Derby Test Admin");
+        testUser.setEmail("derby.test@wru.edu.et");
+        testUser.setDepartmentId(1);
+        testUser.setStatus("Active");
+        String testPass = "VerifyLogin@2026";
+        authService.createUser(testUser, testPass, "ADMIN");
+
+        User signedIn = authService.login("derby_test_admin", testPass);
         assertEquals("ADMIN", signedIn.getRoleName());
         assertTrue(SessionManager.isAuthenticated());
         assertTrue(SessionManager.hasRole("ADMIN"));
         assertTrue(SessionManager.hasPermission("USER_ADMIN"));
 
-        Set<String> perms = userDAO.findPermissionsByUserId(signedIn.getUserId());
-        assertTrue(perms.contains("INVENTORY_VIEW"));
-        assertTrue(perms.contains("USER_ADMIN"));
-
         assertThrows(IllegalArgumentException.class,
-                () -> authService.login("admin", "WrongPassword!"));
+                () -> authService.login("derby_test_admin", "WrongPassword!"));
+
+        // Confirm seeded admin password hash was never modified
+        assertEquals(seededAdminHash, userDAO.findByUsername("admin").orElseThrow().getPasswordHash());
 
         // Verify all primary modules can query Derby without SQL errors
         assertFalse(new CategoryDAO().findAll().isEmpty());
@@ -173,8 +202,31 @@ class DerbyDesktopHealthAndAuthTest {
         assertFalse(new RequestDAO().findAll().isEmpty());
         assertFalse(auditLogDAO.findByDateRange(null, null).isEmpty());
 
-        // Verify transactional operations & rollback
+        // Verify CRUD + generated total_value on ItemDAO
         ItemDAO itemDAO = new ItemDAO();
+        com.werabe.inventory.model.Item tempItem = new com.werabe.inventory.model.Item();
+        tempItem.setItemCode("WRU-TEST-999");
+        tempItem.setItemName("Derby Verification Unit");
+        tempItem.setCategoryId(1);
+        tempItem.setDescription("Temporary CRUD test item");
+        tempItem.setQuantity(4);
+        tempItem.setUnit("Unit");
+        tempItem.setUnitPrice(new BigDecimal("250.00"));
+        tempItem.setMinStockLevel(2);
+        tempItem.setMaxStockLevel(20);
+        tempItem.setLocation("Main Store");
+        tempItem.setDepartmentId(1);
+        tempItem.setSupplierId(1);
+        tempItem.setCondition("New");
+        tempItem.setStatus("Available");
+        tempItem.setDateAdded(LocalDate.now());
+        int createdItemId = itemDAO.insert(tempItem);
+        assertTrue(createdItemId > 0);
+        assertEquals(0, new BigDecimal("1000.00").compareTo(itemDAO.findById(createdItemId).orElseThrow().getTotalValue()));
+        itemDAO.delete(createdItemId);
+        assertTrue(itemDAO.findById(createdItemId).isEmpty());
+
+        // Verify transactional operations & rollback
         StockDAO stockDAO = new StockDAO();
         int startQty = itemDAO.findById(1).orElseThrow().getQuantity();
         stockDAO.recordStockIn(1, 3, 1, "DESK-IN-01", LocalDate.now(), "Store Officer", admin.getUserId(), "Test");

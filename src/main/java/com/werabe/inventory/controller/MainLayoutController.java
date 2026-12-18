@@ -1,5 +1,6 @@
 package com.werabe.inventory.controller;
 
+import com.werabe.inventory.config.DatabaseConnection;
 import com.werabe.inventory.config.SessionManager;
 import com.werabe.inventory.model.Item;
 import com.werabe.inventory.model.User;
@@ -152,7 +153,7 @@ public class MainLayoutController {
             }
             AlertUtil.showWarning("Low Stock & Out of Stock Alerts", sb.toString());
         } catch (Exception ex) {
-            AlertUtil.showError("Alert Load Error", "Unable to load low stock alerts.");
+            AlertUtil.showError("Alert Load Error", DatabaseConnection.formatDiagnosticMessage(ex));
         }
     }
 

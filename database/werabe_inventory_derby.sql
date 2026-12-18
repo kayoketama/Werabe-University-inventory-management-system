@@ -334,7 +334,7 @@ CREATE TABLE inventory_requests (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_req_user FOREIGN KEY (requester_id) REFERENCES users(user_id) ON DELETE RESTRICT,
     CONSTRAINT fk_req_dept FOREIGN KEY (department_id) REFERENCES departments(department_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_req_approver FOREIGN KEY (approved_by) REFERENCES users(user_id) ON DELETE SET NULL
+    CONSTRAINT fk_req_approver FOREIGN KEY (approved_by) REFERENCES users(user_id) ON DELETE RESTRICT
 );
 
 CREATE INDEX idx_req_status ON inventory_requests (approval_status);

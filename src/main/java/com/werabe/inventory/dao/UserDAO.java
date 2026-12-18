@@ -84,7 +84,7 @@ public class UserDAO {
             INSERT INTO users (username, password_hash, full_name, email, phone, department_id, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
-        String roleIdSql = "SELECT role_id FROM roles WHERE role_name = ?";
+        String roleIdSql = "SELECT role_id FROM roles WHERE UPPER(role_name) = UPPER(?)";
         String insertRoleSql = "INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)";
 
         Connection conn = null;

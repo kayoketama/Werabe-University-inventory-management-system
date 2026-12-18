@@ -176,7 +176,8 @@ public class SettingsController {
             testDbBtn.setDisable(false);
             dbStatusLabel.setText("Connection Status: Offline");
             if (showAlert) {
-                AlertUtil.showError("Database Connection Error", "Unable to verify database connection.");
+                AlertUtil.showError("Database Connection Error",
+                        DatabaseConnection.formatDiagnosticMessage(task.getException(), settings));
             }
         });
 
