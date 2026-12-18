@@ -35,7 +35,8 @@ public final class DatabaseSettings {
                             boolean autoInitialize) {
         this.type = Objects.requireNonNull(type, "Database type is required");
         this.mysqlUrl = isBlank(mysqlUrl) ? DEFAULT_MYSQL_URL : mysqlUrl.trim();
-        this.derbyDatabase = validateDerbyDatabase(isBlank(derbyDatabase) ? DEFAULT_DERBY_DATABASE : derbyDatabase.trim());
+        String rawDb = isBlank(derbyDatabase) ? DEFAULT_DERBY_DATABASE : derbyDatabase.trim();
+        this.derbyDatabase = normalizeDerbyDatabase(validateDerbyDatabase(rawDb));
         this.derbyHost = validateHost(isBlank(derbyHost) ? DEFAULT_DERBY_HOST : derbyHost.trim());
         this.derbyPort = validatePort(derbyPort <= 0 ? DEFAULT_DERBY_PORT : derbyPort);
         this.username = username == null ? "" : username.trim();
@@ -200,11 +201,32 @@ public final class DatabaseSettings {
         };
     }
 
+    /**
+     * Resolves the filesystem directory for an embedded Derby database.
+     * Returns null when the configured database is not embedded or is in-memory.
+     */
+    public Path resolveDerbyDirectory() {
+        if (!type.isDerbyEmbedded() || derbyDatabase.startsWith("memory:")) {
+            return null;
+        }
+        return Path.of(derbyDatabase).toAbsolutePath().normalize();
+    }
+
     public String getDerbyShutdownUrl() {
         if (!type.isDerbyEmbedded()) {
             return null;
         }
         return "jdbc:derby:" + derbyDatabase + ";shutdown=true";
+    }
+
+    public String getCanonicalKey() {
+        if (type.isDerbyEmbedded()) {
+            Path resolved = resolveDerbyDirectory();
+            if (resolved != null) {
+                return "derby-embedded:" + resolved.toString().replace('\\', '/').toLowerCase();
+            }
+        }
+        return type.getCode() + ":" + getJdbcUrl();
     }
 
     public Properties toConnectionProperties() {
@@ -266,6 +288,20 @@ public final class DatabaseSettings {
             throw new IllegalArgumentException("Derby database name/path must not contain ';' or control characters.");
         }
         return db;
+    }
+
+    private static String normalizeDerbyDatabase(String db) {
+        if (db.startsWith("memory:")) {
+            return db;
+        }
+        String normalized = db.replace('\\', '/');
+        while (normalized.startsWith("./")) {
+            normalized = normalized.substring(2);
+        }
+        while (normalized.length() > 1 && normalized.endsWith("/") && !normalized.endsWith(":/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized.isEmpty() ? DEFAULT_DERBY_DATABASE : normalized;
     }
 
     private static String validateHost(String host) {

@@ -1,11 +1,14 @@
 package com.werabe.inventory.service;
 
+import com.werabe.inventory.config.DatabaseConnection;
+import com.werabe.inventory.config.DatabaseInitializer;
 import com.werabe.inventory.config.SessionManager;
 import com.werabe.inventory.dao.UserDAO;
 import com.werabe.inventory.model.User;
 import com.werabe.inventory.util.PasswordUtil;
 import com.werabe.inventory.util.ValidationUtil;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -86,5 +89,33 @@ public class AuthenticationService {
         }
         userDAO.updatePasswordHash(userId, PasswordUtil.hashPassword(newRawPassword));
         auditService.log("PASSWORD_CHANGE", "User", String.valueOf(userId), "Updated account password.");
+    }
+
+    /**
+     * Returns true only when the database is reachable and contains zero ADMIN accounts.
+     */
+    public boolean isAdminSetupRequired() throws SQLException {
+        return userDAO.countAdministrators() == 0;
+    }
+
+    /**
+     * One-time initial administrator setup. Atomically verifies that no ADMIN account
+     * exists before creating one with a BCrypt password hash.
+     */
+    public boolean setupInitialAdmin(String username, String fullName, String email, String rawPassword) throws SQLException {
+        if (ValidationUtil.isBlank(username) || ValidationUtil.isBlank(fullName) || !ValidationUtil.isValidEmail(email)) {
+            throw new IllegalArgumentException("Please enter a valid username, full name, and email address.");
+        }
+        if (ValidationUtil.isBlank(rawPassword) || rawPassword.length() < 8) {
+            throw new IllegalArgumentException("Administrator password must be at least 8 characters long.");
+        }
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            boolean created = DatabaseInitializer.ensureInitialAdminIfNoneExists(conn, username, fullName, email, rawPassword);
+            if (created) {
+                auditService.log("INIT_ADMIN", "User", username.trim(),
+                        "Created initial administrator account during first-run setup.");
+            }
+            return created;
+        }
     }
 }

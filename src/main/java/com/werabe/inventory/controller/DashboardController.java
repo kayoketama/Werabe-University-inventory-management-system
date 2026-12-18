@@ -1,5 +1,6 @@
 package com.werabe.inventory.controller;
 
+import com.werabe.inventory.config.DatabaseConnection;
 import com.werabe.inventory.model.DashboardMetrics;
 import com.werabe.inventory.model.Item;
 import com.werabe.inventory.model.StockTransaction;
@@ -89,7 +90,8 @@ public class DashboardController {
         };
 
         task.setOnSucceeded(e -> renderBundle(task.getValue()));
-        task.setOnFailed(e -> AlertUtil.showError("Dashboard Error", "Could not fetch live metrics from MySQL."));
+        task.setOnFailed(e -> AlertUtil.showError("Dashboard Error",
+                DatabaseConnection.formatDiagnosticMessage(task.getException())));
         new Thread(task, "wru-dashboard-loader").start();
     }
 

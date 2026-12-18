@@ -10,6 +10,7 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Main entry point for the Werabe University Inventory Management System.
@@ -18,9 +19,11 @@ import java.util.Objects;
 public class Main extends Application {
 
     private static Stage primaryStage;
+    private static final AtomicBoolean SHUTDOWN_DONE = new AtomicBoolean(false);
 
     @Override
     public void start(Stage stage) throws Exception {
+        Runtime.getRuntime().addShutdownHook(new Thread(Main::shutdownResourcesOnce, "wums-derby-shutdown"));
         primaryStage = stage;
         primaryStage.setTitle("WERABE UNIVERSITY — Inventory Management System");
         primaryStage.setMinWidth(1080);
@@ -61,7 +64,13 @@ public class Main extends Application {
 
     @Override
     public void stop() {
-        DatabaseConnection.closeQuietly();
+        shutdownResourcesOnce();
+    }
+
+    private static void shutdownResourcesOnce() {
+        if (SHUTDOWN_DONE.compareAndSet(false, true)) {
+            DatabaseConnection.closeQuietly();
+        }
     }
 
     public static void main(String[] args) {

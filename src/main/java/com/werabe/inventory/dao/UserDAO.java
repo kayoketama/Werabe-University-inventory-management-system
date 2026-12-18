@@ -112,11 +112,14 @@ public class UserDAO {
                 }
             }
 
-            int roleId = 4;
+            int roleId;
             try (PreparedStatement ps = conn.prepareStatement(roleIdSql)) {
                 ps.setString(1, roleName);
                 try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) roleId = rs.getInt("role_id");
+                    if (!rs.next()) {
+                        throw new SQLException("Role not found in roles table: " + roleName);
+                    }
+                    roleId = rs.getInt("role_id");
                 }
             }
 
@@ -144,10 +147,6 @@ public class UserDAO {
             UPDATE users SET full_name = ?, email = ?, phone = ?, department_id = ?, status = ?
             WHERE user_id = ?
             """;
-        String updateRoleSql = """
-            UPDATE user_roles SET role_id = (SELECT role_id FROM roles WHERE role_name = ?)
-            WHERE user_id = ?
-            """;
 
         Connection conn = null;
         try {
@@ -168,10 +167,32 @@ public class UserDAO {
                 ps.executeUpdate();
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(updateRoleSql)) {
+            int roleId;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT role_id FROM roles WHERE UPPER(role_name) = UPPER(?)")) {
                 ps.setString(1, roleName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new SQLException("Role not found in roles table: " + roleName);
+                    }
+                    roleId = rs.getInt("role_id");
+                }
+            }
+
+            int updatedRows;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE user_roles SET role_id = ? WHERE user_id = ?")) {
+                ps.setInt(1, roleId);
                 ps.setInt(2, user.getUserId());
-                ps.executeUpdate();
+                updatedRows = ps.executeUpdate();
+            }
+            if (updatedRows == 0) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)")) {
+                    ps.setInt(1, user.getUserId());
+                    ps.setInt(2, roleId);
+                    ps.executeUpdate();
+                }
             }
 
             conn.commit();
@@ -213,6 +234,20 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
+        }
+    }
+
+    public int countAdministrators() throws SQLException {
+        String sql = """
+            SELECT COUNT(*)
+            FROM user_roles ur
+            JOIN roles r ON ur.role_id = r.role_id
+            WHERE UPPER(r.role_name) = 'ADMIN'
+            """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
         }
     }
 
