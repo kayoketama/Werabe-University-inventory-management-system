@@ -454,13 +454,13 @@ INSERT INTO suppliers (company_name, contact_person, phone, email, address, tin,
 ('Rift Valley Stationery & Office Mart', 'Yonas Tesfaye', '+251-46-220-8833', 'supply@riftvalleymart.et', 'Hawassa Main Road', '0072918273', 'Active'),
 ('NetLink Enterprise Solutions', 'Robel Girma', '+251-11-440-7721', 'enterprise@netlink.et', 'Kirkos, Addis Ababa', '0058192734', 'Active');
 
--- Seed initial users (BCrypt cost 10 hashes matching database/werabe_inventory.sql)
+-- Seed initial users (verified BCrypt cost 10 hashes with unique salts matching README.md; never hardcoded in Java code)
 -- Rotate default passwords after initial setup via Settings -> Account Security.
 INSERT INTO users (username, password_hash, full_name, email, phone, department_id, status) VALUES
-('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'System Administrator', 'admin@wru.edu.et', '+251-46-775-0001', 4, 'Active'),
-('inv_manager', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Mekdes Hailu', 'mekdes.hailu@wru.edu.et', '+251-914-678905', 4, 'Active'),
-('dept_cs', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Dr. Kedir Jemal', 'kedir.jemal@wru.edu.et', '+251-911-234561', 1, 'Active'),
-('staff_lab', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Abebe Bikila', 'abebe.bikila@wru.edu.et', '+251-911-345672', 1, 'Active');
+('admin', '$2a$10$ae9GfLVkr1L3yAcKsvwVYesooxIkWnirytGWxS6lz6WeLzgzozLrS', 'System Administrator', 'admin@wru.edu.et', '+251-46-775-0001', 4, 'Active'),
+('inv_manager', '$2a$10$D8AAHaZdSytr/3QwdgZGhuJj4h/WpiIyduUf6iLK5kwIDM/x7psR2', 'Mekdes Hailu', 'mekdes.hailu@wru.edu.et', '+251-914-678905', 4, 'Active'),
+('dept_cs', '$2a$10$0Z.9Z4N4k.luaToClTjUtOnXaxi/aGqqI.A7OL230hskI8ajKfK/6', 'Dr. Kedir Jemal', 'kedir.jemal@wru.edu.et', '+251-911-234561', 1, 'Active'),
+('staff_lab', '$2a$10$qGpgeZD1nV38i73EZTJVbOzvNUO9VffB4nrbX7ybGQ5hGw4Q50rpC', 'Abebe Bikila', 'abebe.bikila@wru.edu.et', '+251-911-345672', 1, 'Active');
 
 INSERT INTO user_roles (user_id, role_id) VALUES
 (1, 1),

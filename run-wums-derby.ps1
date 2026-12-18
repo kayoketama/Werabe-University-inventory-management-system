@@ -48,10 +48,18 @@ try {
         exit 1
     }
 
+    # Resolve a single consistent absolute Derby path so Maven, PowerShell, and NetBeans share one DB
+    if ([System.IO.Path]::IsPathRooted($DatabasePath)) {
+        $resolvedDbPath = $DatabasePath
+    } else {
+        $normalizedRel = $DatabasePath -replace '^[.][\\/]', ''
+        $resolvedDbPath = [System.IO.Path]::GetFullPath((Join-Path $ProjectRoot $normalizedRel))
+    }
+
     # Configure Derby Embedded runtime environment variables
     $env:DB_TYPE = "derby"
     $env:DERBY_MODE = "embedded"
-    $env:DERBY_DATABASE = $DatabasePath
+    $env:DERBY_DATABASE = $resolvedDbPath
     $env:DERBY_AUTO_INIT = "true"
     $env:WUMS_DEV_MODE = "true"
 
@@ -63,8 +71,7 @@ try {
     Write-Host ""
 
     # Non-destructive check for an active Derby lock file
-    $normalizedDbPath = $DatabasePath -replace '^[.][\\/]', ''
-    $lockFile = Join-Path $ProjectRoot (Join-Path $normalizedDbPath "db.lck")
+    $lockFile = Join-Path $resolvedDbPath "db.lck"
     if (Test-Path $lockFile) {
         Write-Host "[WARN] Lock file detected: $lockFile" -ForegroundColor Yellow
         Write-Host "[WARN] Another process (e.g., NetBeans Services DB browser or another WUMS instance)" -ForegroundColor Yellow
@@ -73,12 +80,12 @@ try {
         Write-Host ""
     }
 
-    if (-not (Test-Path (Join-Path $ProjectRoot $normalizedDbPath))) {
-        Write-Host "[INFO] Database directory '$normalizedDbPath' does not exist yet." -ForegroundColor DarkCyan
+    if (-not (Test-Path $resolvedDbPath)) {
+        Write-Host "[INFO] Database directory '$resolvedDbPath' does not exist yet." -ForegroundColor DarkCyan
         Write-Host "       Apache Derby will create and initialize it automatically on first launch." -ForegroundColor DarkCyan
         Write-Host ""
     } else {
-        Write-Host "[INFO] Existing database directory found: $normalizedDbPath (preserved, not overwritten)." -ForegroundColor DarkCyan
+        Write-Host "[INFO] Existing database directory found: $resolvedDbPath (preserved, not overwritten)." -ForegroundColor DarkCyan
         Write-Host ""
     }
 

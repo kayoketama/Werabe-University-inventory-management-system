@@ -1,5 +1,6 @@
 package com.werabe.inventory.config;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Properties;
@@ -35,7 +36,8 @@ public final class DatabaseSettings {
                             boolean autoInitialize) {
         this.type = Objects.requireNonNull(type, "Database type is required");
         this.mysqlUrl = isBlank(mysqlUrl) ? DEFAULT_MYSQL_URL : mysqlUrl.trim();
-        this.derbyDatabase = validateDerbyDatabase(isBlank(derbyDatabase) ? DEFAULT_DERBY_DATABASE : derbyDatabase.trim());
+        String rawDb = isBlank(derbyDatabase) ? DEFAULT_DERBY_DATABASE : derbyDatabase.trim();
+        this.derbyDatabase = normalizeDerbyDatabase(validateDerbyDatabase(rawDb));
         this.derbyHost = validateHost(isBlank(derbyHost) ? DEFAULT_DERBY_HOST : derbyHost.trim());
         this.derbyPort = validatePort(derbyPort <= 0 ? DEFAULT_DERBY_PORT : derbyPort);
         this.username = username == null ? "" : username.trim();
@@ -130,6 +132,10 @@ public final class DatabaseSettings {
             );
         }
 
+        if (type.isDerbyEmbedded()) {
+            derbyDatabase = resolveConsistentDerbyPath(derbyDatabase);
+        }
+
         String autoInitRaw = firstNonBlank(
                 System.getenv("DERBY_AUTO_INIT"),
                 System.getProperty("derby.autoInit"),
@@ -207,6 +213,44 @@ public final class DatabaseSettings {
         return "jdbc:derby:" + derbyDatabase + ";shutdown=true";
     }
 
+    public Path resolveDerbyDirectory() {
+        if (!type.isDerbyEmbedded() || derbyDatabase.startsWith("memory:")) {
+            return null;
+        }
+        return Path.of(derbyDatabase).toAbsolutePath().normalize();
+    }
+
+    public static String resolveConsistentDerbyPath(String rawDatabase) {
+        String candidate = isBlank(rawDatabase) ? DEFAULT_DERBY_DATABASE : rawDatabase.trim();
+        validateDerbyDatabase(candidate);
+        String normalized = normalizeDerbyDatabase(candidate);
+        if (normalized.startsWith("memory:")) {
+            return normalized;
+        }
+        Path path = Path.of(normalized);
+        if (path.isAbsolute()) {
+            return normalizeDerbyDatabase(path.normalize().toString());
+        }
+        Path root = resolveProjectRoot();
+        return normalizeDerbyDatabase(root.resolve(path).toAbsolutePath().normalize().toString());
+    }
+
+    public static Path resolveProjectRoot() {
+        Path start = Path.of("").toAbsolutePath().normalize();
+        Path cursor = start;
+        for (int i = 0; i < 6 && cursor != null; i++) {
+            boolean hasMultiModuleAndSql = Files.isDirectory(cursor.resolve("werabe-inventory-parent"))
+                    && Files.isRegularFile(cursor.resolve("database").resolve("werabe_inventory_derby.sql"));
+            boolean hasPomAndDb = Files.isRegularFile(cursor.resolve("pom.xml"))
+                    && Files.isDirectory(cursor.resolve("werabe_inventory"));
+            if (hasMultiModuleAndSql || hasPomAndDb) {
+                return cursor;
+            }
+            cursor = cursor.getParent();
+        }
+        return start;
+    }
+
     public Properties toConnectionProperties() {
         Properties props = new Properties();
         if (!username.isBlank()) {
@@ -266,6 +310,20 @@ public final class DatabaseSettings {
             throw new IllegalArgumentException("Derby database name/path must not contain ';' or control characters.");
         }
         return db;
+    }
+
+    private static String normalizeDerbyDatabase(String db) {
+        if (db.startsWith("memory:")) {
+            return db;
+        }
+        String normalized = db.replace('\\', '/');
+        while (normalized.startsWith("./")) {
+            normalized = normalized.substring(2);
+        }
+        while (normalized.length() > 1 && normalized.endsWith("/") && !normalized.endsWith(":/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized.isEmpty() ? DEFAULT_DERBY_DATABASE : normalized;
     }
 
     private static String validateHost(String host) {

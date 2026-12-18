@@ -25,6 +25,7 @@ import com.werabe.inventory.model.IssuedItem;
 import com.werabe.inventory.model.User;
 import com.werabe.inventory.service.AuthenticationService;
 import com.werabe.inventory.service.ReportService;
+import com.werabe.inventory.util.AdminPasswordResetTool;
 import com.werabe.inventory.util.PasswordUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -275,5 +276,65 @@ class DerbyDesktopHealthAndAuthTest {
         DatabaseConnection.shutdownDerby(settings);
         DatabaseConnection.ConnectionTestResult reopened = DatabaseConnection.testConnectionDetailed(settings);
         assertTrue(reopened.connected(), "Reopening after clean shutdown should succeed: " + reopened.message());
+    }
+
+    @Test
+    void testAdminPasswordResetPreservesDataAndVerifiesLogin() throws Exception {
+        DatabaseSettings settings = bootTempDerby("admin_reset_db");
+        assertTrue(DatabaseConnection.testConnectionDetailed(settings).connected());
+
+        UserDAO userDAO = new UserDAO();
+        ItemDAO itemDAO = new ItemDAO();
+        AuthenticationService authService = new AuthenticationService();
+
+        User adminBefore = userDAO.findByUsername("admin").orElseThrow();
+        User otherUserBefore = userDAO.findByUsername("inv_manager").orElseThrow();
+        int itemCountBefore = itemDAO.findAll().size();
+        int userCountBefore = userDAO.findAll().size();
+
+        String newPass = System.getProperty("wums.test.reset.password", "RecoveredAdmin#2026");
+        Path backupDir = tempDir.resolve("reset_backups");
+
+        // Dry-run inspection must succeed without changing the stored hash
+        AdminPasswordResetTool.AdminRecord record = AdminPasswordResetTool.inspectAdminRecord(settings, "admin");
+        assertEquals(adminBefore.getUserId(), record.userId());
+        assertEquals("ADMIN", record.roleName());
+        assertEquals(itemCountBefore, record.itemCount());
+        assertEquals(userCountBefore, record.totalUsers());
+        assertEquals(adminBefore.getPasswordHash(), userDAO.findByUsername("admin").orElseThrow().getPasswordHash());
+
+        // Reject resetting a non-ADMIN account and non-existent user
+        assertThrows(IllegalStateException.class,
+                () -> AdminPasswordResetTool.resetAdminPassword(settings, "inv_manager", newPass, backupDir, false));
+        assertThrows(IllegalStateException.class,
+                () -> AdminPasswordResetTool.resetAdminPassword(settings, "missing_user", newPass, backupDir, false));
+
+        // Reset ONLY admin password_hash with backup enabled
+        AdminPasswordResetTool.ResetResult result =
+                AdminPasswordResetTool.resetAdminPassword(settings, "admin", newPass, backupDir, true);
+        assertEquals(1, result.updatedRows());
+        assertEquals(adminBefore.getUserId(), result.userId());
+        assertEquals("admin", result.username());
+        assertEquals("ADMIN", result.roleName());
+        assertTrue(result.passwordVerified());
+        assertTrue(Files.isDirectory(result.backupPath()), "Online backup must be created before update");
+
+        // Confirm identity, role, other users, and inventory records are preserved
+        User adminAfter = userDAO.findByUsername("admin").orElseThrow();
+        assertEquals(adminBefore.getUserId(), adminAfter.getUserId());
+        assertEquals("admin", adminAfter.getUsername());
+        assertEquals("ADMIN", adminAfter.getRoleName());
+        assertEquals("Active", adminAfter.getStatus());
+        assertNotEquals(adminBefore.getPasswordHash(), adminAfter.getPasswordHash());
+        assertEquals(otherUserBefore.getPasswordHash(), userDAO.findByUsername("inv_manager").orElseThrow().getPasswordHash());
+        assertEquals(itemCountBefore, itemDAO.findAll().size());
+        assertEquals(userCountBefore, userDAO.findAll().size());
+
+        // Confirm successful login with the new password and rejection of an incorrect password
+        User signedIn = authService.login("admin", newPass);
+        assertEquals(adminBefore.getUserId(), signedIn.getUserId());
+        assertEquals("ADMIN", signedIn.getRoleName());
+        assertTrue(SessionManager.isAuthenticated());
+        assertThrows(IllegalArgumentException.class, () -> authService.login("admin", "IncorrectPassword!99"));
     }
 }

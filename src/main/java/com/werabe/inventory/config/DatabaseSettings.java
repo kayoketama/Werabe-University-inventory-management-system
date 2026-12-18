@@ -1,5 +1,6 @@
 package com.werabe.inventory.config;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Properties;
@@ -131,6 +132,10 @@ public final class DatabaseSettings {
             );
         }
 
+        if (type.isDerbyEmbedded()) {
+            derbyDatabase = resolveConsistentDerbyPath(derbyDatabase);
+        }
+
         String autoInitRaw = firstNonBlank(
                 System.getenv("DERBY_AUTO_INIT"),
                 System.getProperty("derby.autoInit"),
@@ -210,6 +215,51 @@ public final class DatabaseSettings {
             return null;
         }
         return Path.of(derbyDatabase).toAbsolutePath().normalize();
+    }
+
+    /**
+     * Resolves a relative Derby Embedded database name/path against the detected
+     * WUMS project root so launches from the root, Maven sub-modules, or NetBeans
+     * always point to the same database directory. Absolute and in-memory paths
+     * are preserved unchanged.
+     */
+    public static String resolveConsistentDerbyPath(String rawDatabase) {
+        String candidate = isBlank(rawDatabase) ? DEFAULT_DERBY_DATABASE : rawDatabase.trim();
+        validateDerbyDatabase(candidate);
+        String normalized = normalizeDerbyDatabase(candidate);
+        if (normalized.startsWith("memory:")) {
+            return normalized;
+        }
+        Path path = Path.of(normalized);
+        if (path.isAbsolute()) {
+            return normalizeDerbyDatabase(path.normalize().toString());
+        }
+        Path root = resolveProjectRoot();
+        return normalizeDerbyDatabase(root.resolve(path).toAbsolutePath().normalize().toString());
+    }
+
+    /**
+     * Finds the WUMS repository root by walking upward from the current working directory.
+     * Falls back to the current working directory when no project marker is found.
+     */
+    public static Path resolveProjectRoot() {
+        Path start = Path.of("").toAbsolutePath().normalize();
+        Path cursor = start;
+        for (int i = 0; i < 6 && cursor != null; i++) {
+            if (isProjectRoot(cursor)) {
+                return cursor;
+            }
+            cursor = cursor.getParent();
+        }
+        return start;
+    }
+
+    private static boolean isProjectRoot(Path dir) {
+        boolean hasMultiModuleAndSql = Files.isDirectory(dir.resolve("werabe-inventory-parent"))
+                && Files.isRegularFile(dir.resolve("database").resolve("werabe_inventory_derby.sql"));
+        boolean hasPomAndDb = Files.isRegularFile(dir.resolve("pom.xml"))
+                && Files.isDirectory(dir.resolve("werabe_inventory"));
+        return hasMultiModuleAndSql || hasPomAndDb;
     }
 
     public String getDerbyShutdownUrl() {

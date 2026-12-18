@@ -44,4 +44,15 @@ class DatabaseSettingsTest {
         assertThrows(IllegalArgumentException.class,
                 () -> DatabaseSettings.forDerbyNetwork("localhost", 99999, "werabe_inventory", "", "", true));
     }
+
+    @Test
+    void testConsistentDerbyPathResolution() {
+        assertEquals("memory:unit_test_db", DatabaseSettings.resolveConsistentDerbyPath("memory:unit_test_db"));
+
+        String resolvedRelA = DatabaseSettings.resolveConsistentDerbyPath("werabe_inventory");
+        String resolvedRelB = DatabaseSettings.resolveConsistentDerbyPath("./werabe_inventory/");
+        assertEquals(resolvedRelA, resolvedRelB);
+        assertTrue(java.nio.file.Path.of(resolvedRelA).isAbsolute(),
+                "Relative Derby path should resolve to an absolute project-root path: " + resolvedRelA);
+    }
 }

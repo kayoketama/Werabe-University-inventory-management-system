@@ -50,7 +50,8 @@ public class DatabaseConfig {
             boolean autoInit = env.getProperty("werabe.derby.auto-init", Boolean.class, true);
             return type.isDerbyNetwork()
                     ? DatabaseSettings.forDerbyNetwork(host, port, database, user, password, autoInit)
-                    : DatabaseSettings.forDerbyEmbedded(database, user, password, autoInit);
+                    : DatabaseSettings.forDerbyEmbedded(
+                            DatabaseSettings.resolveConsistentDerbyPath(database), user, password, autoInit);
         }
 
         // Primary production MySQL contract: fail fast if required settings are missing.

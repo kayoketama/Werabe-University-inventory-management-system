@@ -98,11 +98,23 @@ To point at a different Derby directory without modifying your default folder:
 
 ---
 
-## 5. First-Run & Existing Administrator Account Behavior
+## 5. First-Run Setup & Safe Administrator Password Recovery
 
-- **Fresh/empty database (0 admin accounts):** `DatabaseInitializer` creates all 22 Derby tables, seeds roles and permissions idempotently, and the login screen offers the one-time **Initial Administrator Setup** dialog (or honors the `WUMS_INIT_ADMIN_PASSWORD` environment variable).
-- **Existing database (admin account already exists):** Existing user records and BCrypt password hashes are **never overwritten** or reset during startup initialization.
-- If you forgot the password of an existing database's administrator account, back up `werabe_inventory` first before performing any manual recovery.
+- **Default seeded accounts (fresh Derby databases):** All three copies of `werabe_inventory_derby.sql` now contain freshly verified BCrypt cost-10 (`$2a$10$`) hashes matching the documented credentials in `README.md` (with a unique salt per account).
+- **Existing database whose `admin` password does not match:** Do **not** delete or recreate `werabe_inventory`. First inspect the resolved database path and admin record without modifying anything:
+
+  ```powershell
+  .\reset-wums-admin.ps1 -DryRun
+  ```
+
+  Then safely reset **only** `password_hash` for `admin` (creates an online Derby backup before updating, uses `PasswordUtil.java` / jBCrypt cost 10, verifies exactly 1 row updated, and preserves all other users and inventory records):
+
+  ```powershell
+  .\reset-wums-admin.ps1
+  ```
+
+- **Fresh/empty database (0 admin accounts):** `DatabaseInitializer` creates all 22 Derby tables, seeds roles and permissions idempotently, and the login screen offers the one-time **Initial Administrator Setup** dialog (or honors `WUMS_INIT_ADMIN_PASSWORD`).
+- **Existing database (admin account already exists):** Startup initialization never overwrites existing user records or password hashes.
 
 ---
 
@@ -113,6 +125,8 @@ If you also want to run the REST API locally against Derby (instead of MySQL):
 ```powershell
 .\mvnw.cmd -f .\werabe-inventory-parent\pom.xml -pl werabe-api spring-boot:run "-Dspring-boot.run.profiles=derby"
 ```
+
+Both the JavaFX desktop client and Spring Boot API now resolve relative `DERBY_DATABASE=werabe_inventory` paths against the detected WUMS project root automatically so they point to the same database directory.
 
 For production MySQL, continue using the existing MySQL profile/configuration (`database/werabe_inventory.sql` is untouched).
 
