@@ -337,4 +337,44 @@ class DerbyDesktopHealthAndAuthTest {
         assertTrue(SessionManager.isAuthenticated());
         assertThrows(IllegalArgumentException.class, () -> authService.login("admin", "IncorrectPassword!99"));
     }
+
+    @Test
+    void testPersistenceAcrossCleanRestartAndLocalDefaults() throws Exception {
+        DatabaseSettings settings = bootTempDerby("restart_persist_db");
+        assertTrue(DatabaseConnection.testConnectionDetailed(settings).connected());
+
+        ItemDAO itemDAO = new ItemDAO();
+        com.werabe.inventory.model.Item persisted = new com.werabe.inventory.model.Item();
+        persisted.setItemCode("WRU-PERSIST-001");
+        persisted.setItemName("Restart Persistence Check Unit");
+        persisted.setCategoryId(1);
+        persisted.setDescription("Ensures Derby Embedded persists records across app restarts");
+        persisted.setQuantity(7);
+        persisted.setUnit("Unit");
+        persisted.setUnitPrice(new BigDecimal("1200.00"));
+        persisted.setMinStockLevel(2);
+        persisted.setMaxStockLevel(25);
+        persisted.setLocation("Main Store");
+        persisted.setDepartmentId(1);
+        persisted.setSupplierId(1);
+        persisted.setCondition("New");
+        persisted.setStatus("Available");
+        persisted.setDateAdded(LocalDate.now());
+        int createdId = itemDAO.insert(persisted);
+        assertTrue(createdId > 0);
+
+        // Shut down Derby completely to simulate closing NetBeans/WUMS
+        DatabaseConnection.shutdownDerby(settings);
+        DatabaseConnection.configure(settings);
+
+        // Reopen the exact same database directory and verify the item and total_value persisted
+        com.werabe.inventory.model.Item reloaded = itemDAO.findById(createdId).orElseThrow();
+        assertEquals("WRU-PERSIST-001", reloaded.getItemCode());
+        assertEquals(7, reloaded.getQuantity());
+        assertEquals(0, new BigDecimal("8400.00").compareTo(reloaded.getTotalValue()));
+
+        // Clean up only the test-inserted record inside the isolated @TempDir DB
+        itemDAO.delete(createdId);
+        assertTrue(itemDAO.findById(createdId).isEmpty());
+    }
 }

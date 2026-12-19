@@ -1,152 +1,83 @@
-# WUMS — Apache Derby Embedded Setup & Run Guide (Windows 10)
+# WUMS — Local NetBeans & Apache Derby Embedded Guide (Windows 10)
 
-This guide covers running the **Werabe University Inventory Management System (WUMS)** JavaFX desktop application and test suite on **Windows 10** with **JDK 21** and **Apache Derby Embedded 10.17.1.0**.
+This guide covers running the **Werabe University Inventory Management System (WUMS)** completely locally in **Apache NetBeans** on **Windows 10** with **JDK 21** and **Apache Derby Embedded 10.17.1.0** — **no PowerShell scripts, no cloud services, and no backend server required.**
 
-Existing **MySQL 8** support, the **Spring Boot REST API** (`werabe-inventory-parent/werabe-api`), and the **Swing client** (`desktop-swing`) remain intact and unchanged.
-
----
-
-## 1. Prerequisites
-
-1. **Windows 10** (64-bit)
-2. **JDK 21** (Eclipse Temurin, Oracle JDK 21, or Microsoft Build of OpenJDK 21)
-3. Verify Java and `JAVA_HOME` in PowerShell:
-
-```powershell
-java -version
-echo $env:JAVA_HOME
-```
-
-If `JAVA_HOME` is unset, point it to your JDK 21 folder (adjust the path to match your installation):
-
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot"
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-```
-
-Maven does **not** need to be installed globally — the included Maven Wrapper (`mvnw.cmd`) is used automatically.
+Existing **MySQL 8** support, the **Spring Boot REST API** (`werabe-inventory-parent/werabe-api`), and the **Swing client** (`desktop-swing`) remain intact inside the repository.
 
 ---
 
-## 2. Extract the Project Safely
+## 1. One-Click NetBeans Run (Recommended)
 
-1. Extract `WUMS-DERBY-FINAL.zip` into a short path without special characters (for example: `C:\Projects\WUMS-DERBY-FINAL`).
+1. Extract `WUMS-DERBY-FINAL.zip` to a short local path (for example: `C:\Projects\WUMS-DERBY-FINAL`).
 2. **If you already have an existing `werabe_inventory` database folder:**
-   - **Make a backup copy first** (e.g., copy `werabe_inventory` to `werabe_inventory_backup_YYYYMMDD`).
-   - Close any running WUMS window and disconnect Derby in NetBeans Services so no lock (`db.lck`) is held.
-   - Copy your existing `werabe_inventory` folder into the project root (next to `pom.xml` and `run-wums-derby.ps1`).
-   - Never delete or replace `werabe_inventory` unless you intentionally want a brand-new empty database.
+   - Copy a backup first (e.g., `werabe_inventory_backup_YYYYMMDD`).
+   - Close any running WUMS window and disconnect Derby in **NetBeans → Services → Databases**.
+   - Place your existing `werabe_inventory` folder directly inside the project root (next to `pom.xml`).
+3. Open **Apache NetBeans**.
+4. Go to **File → Open Project...** and select the **project root folder** containing `pom.xml` and `nbactions.xml` (`Werabe University Inventory Management System`).
+   - *(Alternatively, opening `werabe-inventory-parent/werabe-desktop` also includes an `nbactions.xml` configured for Derby Embedded.)*
+5. Configure **JDK 21** (once):
+   - Right-click the project → **Properties → Build → Compile**.
+   - Set **Java Platform** to **JDK 21**.
+6. Click the green **Run Project** button (or press **F6**).
+   - NetBeans uses the included `nbactions.xml` to launch JavaFX (`javafx:run`) with:
+     - `DB_TYPE=derby`
+     - `DERBY_MODE=embedded`
+     - `DERBY_DATABASE=werabe_inventory` (resolved consistently to `<project-root>\werabe_inventory`)
+     - `DERBY_AUTO_INIT=true`
+     - `WUMS_DEV_MODE=true`
+   - Even running `Main.java` directly (**Run File**) defaults to local Derby Embedded whenever no explicit `DB_TYPE` or `db.properties` file overrides it.
+7. Derby creates and initializes the database **only** if it does not exist yet. If your existing `werabe_inventory` directory is present, it connects without dropping tables or resetting data.
+8. **Offline note:** The very first build on a new PC needs internet once to download Maven JARs into `%USERPROFILE%\.m2\repository`. Afterward, WUMS runs 100% offline (and you can enable **Tools → Options → Java → Maven → Work Offline** in NetBeans).
 
 ---
 
-## 3. Run the Maven Test Suite
+## 2. Administrator Login & Safe Password Recovery
 
-Open PowerShell in the extracted project root and run:
-
-```powershell
-.\test-wums-derby.ps1
-```
-
-You can also target a single Maven layout:
-
-```powershell
-# Standalone JavaFX desktop project (root pom.xml)
-.\test-wums-derby.ps1 -Scope root
-
-# Multi-module parent (werabe-core, werabe-desktop, werabe-api)
-.\test-wums-derby.ps1 -Scope multi
-```
-
-Equivalent direct Maven Wrapper commands:
-
-```powershell
-.\mvnw.cmd clean test
-.\mvnw.cmd -f .\werabe-inventory-parent\pom.xml clean test
-```
-
-> If PowerShell blocks script execution, run only for the current session:
-> ```powershell
-> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-> ```
+- **Fresh Derby database (newly created from the updated SQL scripts):**
+  - Username: `admin`
+  - Seeded password: documented in `README.md` (`Werabe@2026`). Each of the 4 seeded accounts now uses a unique, verified BCrypt cost-10 (`$2a$10$`) hash compatible with `jbcrypt` 0.4.
+- **Empty database with zero `ADMIN` accounts:**
+  - The login screen automatically opens the one-time **Initial Administrator Setup** dialog.
+- **Existing Derby database where `admin` fails to sign in (`Invalid username or password.`):**
+  - Click **Recover Local Admin** right on the login screen (shown only in local Derby Embedded mode).
+  - The dialog inspects your exact Derby path, existing `admin` user ID, role, status, user count, and inventory count.
+  - Type `RESET-LOCAL-ADMIN`, choose a new password (min 8 chars), and confirm.
+  - WUMS creates a **full online backup** (`werabe_inventory_backups\...`) first, updates **only** `users.password_hash` via parameterized SQL and `PasswordUtil` (BCrypt cost 10), verifies 1 row updated and BCrypt matches before committing, and leaves all other users and inventory records untouched.
+  - *(Optional command-line equivalent: `.\reset-wums-admin.ps1 -DryRun` then `.\reset-wums-admin.ps1`.)*
 
 ---
 
-## 4. Launch the JavaFX Desktop App (Derby Embedded)
+## 3. Running Tests (NetBeans or Optional Scripts)
 
-```powershell
-.\run-wums-derby.ps1
-```
-
-This script sets:
-- `DB_TYPE=derby`
-- `DERBY_MODE=embedded`
-- `DERBY_DATABASE=werabe_inventory`
-- `DERBY_AUTO_INIT=true`
-- `WUMS_DEV_MODE=true`
-
-and launches:
-
-```powershell
-.\mvnw.cmd javafx:run
-```
-
-To point at a different Derby directory without modifying your default folder:
-
-```powershell
-.\run-wums-derby.ps1 -DatabasePath "werabe_inventory_dev"
-```
-
----
-
-## 5. First-Run Setup & Safe Administrator Password Recovery
-
-- **Default seeded accounts (fresh Derby databases):** All three copies of `werabe_inventory_derby.sql` now contain freshly verified BCrypt cost-10 (`$2a$10$`) hashes matching the documented credentials in `README.md` (with a unique salt per account).
-- **Existing database whose `admin` password does not match:** Do **not** delete or recreate `werabe_inventory`. First inspect the resolved database path and admin record without modifying anything:
-
+- **Inside NetBeans:** Right-click the project → **Test** (uses `nbactions.xml`).
+- **Optional PowerShell scripts** (not required for normal NetBeans use):
   ```powershell
-  .\reset-wums-admin.ps1 -DryRun
+  .\test-wums-derby.ps1          # Runs root + multi-module Maven tests
+  .\run-wums-derby.ps1           # Launches JavaFX with Derby Embedded
+  .\reset-wums-admin.ps1 -DryRun # Inspects existing Derby admin safely
   ```
 
-  Then safely reset **only** `password_hash` for `admin` (creates an online Derby backup before updating, uses `PasswordUtil.java` / jBCrypt cost 10, verifies exactly 1 row updated, and preserves all other users and inventory records):
+---
 
+## 4. Existing MySQL & Multi-Module Notes
+
+- MySQL production SQL (`database/werabe_inventory.sql`) is untouched.
+- To run the Spring Boot API locally against the same Derby folder:
   ```powershell
-  .\reset-wums-admin.ps1
+  .\mvnw.cmd -f .\werabe-inventory-parent\pom.xml -pl werabe-api spring-boot:run "-Dspring-boot.run.profiles=derby"
   ```
-
-- **Fresh/empty database (0 admin accounts):** `DatabaseInitializer` creates all 22 Derby tables, seeds roles and permissions idempotently, and the login screen offers the one-time **Initial Administrator Setup** dialog (or honors `WUMS_INIT_ADMIN_PASSWORD`).
-- **Existing database (admin account already exists):** Startup initialization never overwrites existing user records or password hashes.
+- Both the desktop client and Spring Boot API resolve relative `DERBY_DATABASE=werabe_inventory` paths against the detected WUMS project root automatically.
 
 ---
 
-## 6. Running the Multi-Module Spring Boot API with Derby
-
-If you also want to run the REST API locally against Derby (instead of MySQL):
-
-```powershell
-.\mvnw.cmd -f .\werabe-inventory-parent\pom.xml -pl werabe-api spring-boot:run "-Dspring-boot.run.profiles=derby"
-```
-
-Both the JavaFX desktop client and Spring Boot API now resolve relative `DERBY_DATABASE=werabe_inventory` paths against the detected WUMS project root automatically so they point to the same database directory.
-
-For production MySQL, continue using the existing MySQL profile/configuration (`database/werabe_inventory.sql` is untouched).
-
----
-
-## 7. NetBeans / VS Code Notes
-
-- **Important:** Apache Derby Embedded allows **only one JVM process** to boot a database directory at a time.
-- If you inspect `werabe_inventory` inside **NetBeans Services -> Databases**, **disconnect it before** launching `.\run-wums-derby.ps1`.
-- When running inside NetBeans, open either the root `pom.xml` (standalone JavaFX) or `werabe-inventory-parent/pom.xml` (multi-module), and configure the same environment variables listed in Section 4.
-
----
-
-## 8. Troubleshooting
+## 5. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `'java' was not found` or Maven Wrapper fails on `JAVA_HOME` | JDK 21 missing from `PATH` / `JAVA_HOME` unset | Install JDK 21 and set `JAVA_HOME` + `PATH` (Section 1). |
-| `SQLState XSDB6` or `XJ040` | Another JVM process already opened `./werabe_inventory` | Close any other WUMS instance and disconnect Derby in NetBeans Services. Do not delete `db.lck` while another process is running. |
-| `SQLState 42915` on `FK_REQ_APPROVER` | Older Derby SQL script had `ON DELETE SET NULL` conflicting with `FK_REQ_USER` | Fixed in all 3 copies of `werabe_inventory_derby.sql` (now `ON DELETE RESTRICT`). Re-verify using the SQL files from this package. |
-| `SQLState 42X05` (Table/View does not exist) | Partial/uninitialized database with `DERBY_AUTO_INIT=false` | Set `DERBY_AUTO_INIT=true` (handled automatically by `run-wums-derby.ps1`). |
-| Maven download error | First run requires internet to download artifacts | Verify internet connection or proxy settings and re-run `.\mvnw.cmd`. |
-| Unexpected Derby engine error | Engine diagnostic written to log | Inspect `derby.log` in the project root. |
+| `SQLState XSDB6` or `XJ040` | Another JVM already opened `werabe_inventory` | Close any other WUMS window and disconnect Derby in **NetBeans → Services → Databases**. Do not delete `db.lck` while running. |
+| `Invalid username or password.` | Existing DB has an older/mismatched `admin` BCrypt hash | Check Caps Lock or click **Recover Local Admin** on the login screen (creates a backup first). |
+| `java` / `JAVA_HOME` error | JDK 21 not selected in NetBeans | Set **Java Platform → JDK 21** in Project Properties and verify `JAVA_HOME`. |
+| First Maven build fails offline | Dependencies not yet cached in `.m2` | Connect to internet once for initial Maven download, then switch NetBeans Maven to **Work Offline**. |
+| `SQLState 42915` on `FK_REQ_APPROVER` | Older SQL script copy | Fixed in all 3 copies of `werabe_inventory_derby.sql` (`ON DELETE RESTRICT`). |
+| Unexpected Derby engine detail | Derby diagnostic log | Check `derby.log` in the project root. |

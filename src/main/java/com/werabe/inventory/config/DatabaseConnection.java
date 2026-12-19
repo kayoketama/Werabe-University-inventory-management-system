@@ -143,7 +143,8 @@ public final class DatabaseConnection {
     }
 
     public static void saveSettingsToFile(DatabaseSettings settings) throws IOException {
-        Path target = Path.of("src", "main", "resources", "config", "db.properties");
+        Path root = DatabaseSettings.resolveProjectRoot();
+        Path target = root.resolve("src").resolve("main").resolve("resources").resolve("config").resolve("db.properties");
         if (target.getParent() != null) {
             Files.createDirectories(target.getParent());
         }
@@ -341,6 +342,20 @@ public final class DatabaseConnection {
 
     private static Properties loadProperties() {
         Properties props = new Properties();
+        Path root = DatabaseSettings.resolveProjectRoot();
+        Path[] rootCandidates = {
+                root.resolve("src").resolve("main").resolve("resources").resolve("config").resolve("db.properties"),
+                root.resolve("config").resolve("db.properties")
+        };
+        for (Path candidate : rootCandidates) {
+            if (Files.isRegularFile(candidate)) {
+                try (InputStream fs = Files.newInputStream(candidate)) {
+                    props.load(fs);
+                    return props;
+                } catch (IOException ignored) {
+                }
+            }
+        }
         for (String candidate : CONFIG_FILE_CANDIDATES) {
             try (InputStream fs = new FileInputStream(candidate)) {
                 props.load(fs);
