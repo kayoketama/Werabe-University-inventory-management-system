@@ -4,10 +4,13 @@ import com.werabe.inventory.config.DatabaseConnection;
 import com.werabe.inventory.config.DatabaseSettings;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -24,6 +27,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * one-click local Run inside Apache NetBeans without PowerShell scripts.
  */
 public class Main extends Application {
+
+    public static final double LOGIN_PREF_WIDTH = 1120;
+    public static final double LOGIN_PREF_HEIGHT = 700;
+    public static final double LOGIN_MIN_WIDTH = 860;
+    public static final double LOGIN_MIN_HEIGHT = 580;
+
+    public static final double DASHBOARD_PREF_WIDTH = 1280;
+    public static final double DASHBOARD_PREF_HEIGHT = 740;
+    public static final double DASHBOARD_MIN_WIDTH = 940;
+    public static final double DASHBOARD_MIN_HEIGHT = 600;
 
     private static Stage primaryStage;
     private static final AtomicBoolean SHUTDOWN_DONE = new AtomicBoolean(false);
@@ -67,13 +80,61 @@ public class Main extends Application {
         return value != null && !value.isBlank();
     }
 
+    /**
+     * Sizes and centers a Stage strictly within the primary screen's visual bounds
+     * (excluding the Windows taskbar) so native Minimize, Maximize/Restore, and
+     * Close (X) controls are always reachable at any screen resolution.
+     */
+    public static double[] computeFittedSize(double visualWidth,
+                                             double visualHeight,
+                                             double prefWidth,
+                                             double prefHeight,
+                                             double minWidth,
+                                             double minHeight) {
+        double safeMaxW = Math.max(640, visualWidth - 24);
+        double safeMaxH = Math.max(480, visualHeight - 24);
+        double clampedMinW = Math.min(minWidth, safeMaxW);
+        double clampedMinH = Math.min(minHeight, safeMaxH);
+        double targetW = Math.max(clampedMinW, Math.min(prefWidth, safeMaxW));
+        double targetH = Math.max(clampedMinH, Math.min(prefHeight, safeMaxH));
+        return new double[]{targetW, targetH, clampedMinW, clampedMinH};
+    }
+
+    public static void fitStageToScreen(Stage stage,
+                                        double prefWidth,
+                                        double prefHeight,
+                                        double minWidth,
+                                        double minHeight) {
+        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+        double[] dims = computeFittedSize(
+                bounds.getWidth(), bounds.getHeight(),
+                prefWidth, prefHeight, minWidth, minHeight
+        );
+        double targetW = dims[0];
+        double targetH = dims[1];
+        double clampedMinW = dims[2];
+        double clampedMinH = dims[3];
+
+        if (stage.isFullScreen()) {
+            stage.setFullScreen(false);
+        }
+        stage.setResizable(true);
+        stage.setMinWidth(clampedMinW);
+        stage.setMinHeight(clampedMinH);
+        stage.setWidth(targetW);
+        stage.setHeight(targetH);
+        stage.setX(bounds.getMinX() + Math.max(0, (bounds.getWidth() - targetW) / 2.0));
+        stage.setY(bounds.getMinY() + Math.max(0, (bounds.getHeight() - targetH) / 2.0));
+    }
+
     @Override
     public void start(Stage stage) throws Exception {
         Runtime.getRuntime().addShutdownHook(new Thread(Main::shutdownResourcesOnce, "wums-derby-shutdown"));
         primaryStage = stage;
+        stage.initStyle(StageStyle.DECORATED);
+        stage.setResizable(true);
+        stage.setFullScreen(false);
         primaryStage.setTitle("WERABE UNIVERSITY — Inventory Management System");
-        primaryStage.setMinWidth(1080);
-        primaryStage.setMinHeight(700);
 
         loadAppIcon(primaryStage);
 
@@ -83,14 +144,19 @@ public class Main extends Application {
         ));
         Parent root = loader.load();
 
-        Scene scene = new Scene(root, 1280, 800);
+        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+        double[] dims = computeFittedSize(
+                bounds.getWidth(), bounds.getHeight(),
+                LOGIN_PREF_WIDTH, LOGIN_PREF_HEIGHT, LOGIN_MIN_WIDTH, LOGIN_MIN_HEIGHT
+        );
+        Scene scene = new Scene(root, dims[0], dims[1]);
         scene.getStylesheets().addAll(
                 Objects.requireNonNull(getClass().getResource("/css/style.css")).toExternalForm(),
                 Objects.requireNonNull(getClass().getResource("/css/login.css")).toExternalForm()
         );
 
         primaryStage.setScene(scene);
-        primaryStage.centerOnScreen();
+        fitStageToScreen(primaryStage, LOGIN_PREF_WIDTH, LOGIN_PREF_HEIGHT, LOGIN_MIN_WIDTH, LOGIN_MIN_HEIGHT);
         primaryStage.show();
     }
 

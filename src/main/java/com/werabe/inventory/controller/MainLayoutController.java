@@ -184,12 +184,27 @@ public class MainLayoutController {
             FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/fxml/login.fxml")));
             Parent root = loader.load();
             Stage stage = (Stage) rootPane.getScene().getWindow();
-            Scene scene = new Scene(root, 1280, 800);
+            javafx.geometry.Rectangle2D bounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+            double[] dims = com.werabe.inventory.Main.computeFittedSize(
+                    bounds.getWidth(), bounds.getHeight(),
+                    com.werabe.inventory.Main.LOGIN_PREF_WIDTH,
+                    com.werabe.inventory.Main.LOGIN_PREF_HEIGHT,
+                    com.werabe.inventory.Main.LOGIN_MIN_WIDTH,
+                    com.werabe.inventory.Main.LOGIN_MIN_HEIGHT
+            );
+            Scene scene = new Scene(root, dims[0], dims[1]);
             scene.getStylesheets().addAll(
                     Objects.requireNonNull(getClass().getResource("/css/style.css")).toExternalForm(),
                     Objects.requireNonNull(getClass().getResource("/css/login.css")).toExternalForm()
             );
             stage.setScene(scene);
+            com.werabe.inventory.Main.fitStageToScreen(
+                    stage,
+                    com.werabe.inventory.Main.LOGIN_PREF_WIDTH,
+                    com.werabe.inventory.Main.LOGIN_PREF_HEIGHT,
+                    com.werabe.inventory.Main.LOGIN_MIN_WIDTH,
+                    com.werabe.inventory.Main.LOGIN_MIN_HEIGHT
+            );
         } catch (Exception ex) {
             AlertUtil.showError("Logout Error", "Could not return to login screen.");
         }

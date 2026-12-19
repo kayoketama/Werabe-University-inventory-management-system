@@ -12,68 +12,73 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="rootPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane fx:id="rootPane" minWidth="0" minHeight="0"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.werabe.inventory.controller.MainLayoutController">
     <left>
-        <VBox fx:id="sidebar" spacing="6" styleClass="sidebar">
+        <VBox fx:id="sidebar" minWidth="212" prefWidth="232" maxWidth="248" spacing="6" styleClass="sidebar">
             <children>
-                <VBox alignment="CENTER" spacing="6" style="-fx-padding: 6 10 16 10;">
-                    <ImageView fx:id="sidebarLogoView" fitWidth="84" fitHeight="84" preserveRatio="true"/>
-                    <Label text="WERABE UNIVERSITY" styleClass="sidebar-brand-title"/>
-                    <Label text="Inventory Management System" styleClass="sidebar-brand-subtitle"/>
+                <VBox alignment="CENTER" spacing="4" style="-fx-padding: 4 6 10 6;">
+                    <ImageView fx:id="sidebarLogoView" fitWidth="64" fitHeight="64" preserveRatio="true"/>
+                    <Label text="WERABE UNIVERSITY" wrapText="true" textAlignment="CENTER" styleClass="sidebar-brand-title"/>
+                    <Label text="Inventory Management System" wrapText="true" textAlignment="CENTER" styleClass="sidebar-brand-subtitle"/>
                 </VBox>
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-                            style="-fx-background-color: transparent; -fx-background: transparent;" VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="sidebarScrollPane" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                            minWidth="0" styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
                     <content>
-                        <VBox fx:id="navMenuContainer" spacing="4">
+                        <VBox fx:id="navMenuContainer" spacing="3" minWidth="0" style="-fx-padding: 0 4 4 0;">
                             <children>
-                                <Button fx:id="btnDashboard" text="Dashboard" maxWidth="Infinity" onAction="#openDashboard" styleClass="nav-button,nav-button-active"/>
-                                <Button fx:id="btnInventory" text="Inventory" maxWidth="Infinity" onAction="#openInventory" styleClass="nav-button"/>
-                                <Button fx:id="btnCategories" text="Categories" maxWidth="Infinity" onAction="#openCategories" styleClass="nav-button"/>
-                                <Button fx:id="btnDepartments" text="Departments" maxWidth="Infinity" onAction="#openDepartments" styleClass="nav-button"/>
-                                <Button fx:id="btnEmployees" text="Employees" maxWidth="Infinity" onAction="#openEmployees" styleClass="nav-button"/>
-                                <Button fx:id="btnSuppliers" text="Suppliers" maxWidth="Infinity" onAction="#openSuppliers" styleClass="nav-button"/>
-                                <Button fx:id="btnPurchases" text="Purchases" maxWidth="Infinity" onAction="#openPurchases" styleClass="nav-button"/>
-                                <Button fx:id="btnStockIn" text="Stock In" maxWidth="Infinity" onAction="#openStockIn" styleClass="nav-button"/>
-                                <Button fx:id="btnStockOut" text="Stock Out" maxWidth="Infinity" onAction="#openStockOut" styleClass="nav-button"/>
-                                <Button fx:id="btnIssuedItems" text="Issued Items" maxWidth="Infinity" onAction="#openIssuedItems" styleClass="nav-button"/>
-                                <Button fx:id="btnReturnedItems" text="Returned Items" maxWidth="Infinity" onAction="#openReturnedItems" styleClass="nav-button"/>
-                                <Button fx:id="btnDamagedItems" text="Damaged Items" maxWidth="Infinity" onAction="#openDamagedItems" styleClass="nav-button"/>
-                                <Button fx:id="btnRequests" text="Requests" maxWidth="Infinity" onAction="#openRequests" styleClass="nav-button"/>
-                                <Button fx:id="btnReports" text="Reports" maxWidth="Infinity" onAction="#openReports" styleClass="nav-button"/>
-                                <Button fx:id="btnUsers" text="Users" maxWidth="Infinity" onAction="#openUsers" styleClass="nav-button"/>
-                                <Button fx:id="btnSettings" text="Settings" maxWidth="Infinity" onAction="#openSettings" styleClass="nav-button"/>
+                                <Button fx:id="btnDashboard" text="Dashboard" minWidth="0" maxWidth="Infinity" onAction="#openDashboard" styleClass="nav-button,nav-button-active"/>
+                                <Button fx:id="btnInventory" text="Inventory" minWidth="0" maxWidth="Infinity" onAction="#openInventory" styleClass="nav-button"/>
+                                <Button fx:id="btnCategories" text="Categories" minWidth="0" maxWidth="Infinity" onAction="#openCategories" styleClass="nav-button"/>
+                                <Button fx:id="btnDepartments" text="Departments" minWidth="0" maxWidth="Infinity" onAction="#openDepartments" styleClass="nav-button"/>
+                                <Button fx:id="btnEmployees" text="Employees" minWidth="0" maxWidth="Infinity" onAction="#openEmployees" styleClass="nav-button"/>
+                                <Button fx:id="btnSuppliers" text="Suppliers" minWidth="0" maxWidth="Infinity" onAction="#openSuppliers" styleClass="nav-button"/>
+                                <Button fx:id="btnPurchases" text="Purchases" minWidth="0" maxWidth="Infinity" onAction="#openPurchases" styleClass="nav-button"/>
+                                <Button fx:id="btnStockIn" text="Stock In" minWidth="0" maxWidth="Infinity" onAction="#openStockIn" styleClass="nav-button"/>
+                                <Button fx:id="btnStockOut" text="Stock Out" minWidth="0" maxWidth="Infinity" onAction="#openStockOut" styleClass="nav-button"/>
+                                <Button fx:id="btnIssuedItems" text="Issued Items" minWidth="0" maxWidth="Infinity" onAction="#openIssuedItems" styleClass="nav-button"/>
+                                <Button fx:id="btnReturnedItems" text="Returned Items" minWidth="0" maxWidth="Infinity" onAction="#openReturnedItems" styleClass="nav-button"/>
+                                <Button fx:id="btnDamagedItems" text="Damaged Items" minWidth="0" maxWidth="Infinity" onAction="#openDamagedItems" styleClass="nav-button"/>
+                                <Button fx:id="btnRequests" text="Requests" minWidth="0" maxWidth="Infinity" onAction="#openRequests" styleClass="nav-button"/>
+                                <Button fx:id="btnReports" text="Reports" minWidth="0" maxWidth="Infinity" onAction="#openReports" styleClass="nav-button"/>
+                                <Button fx:id="btnUsers" text="Users" minWidth="0" maxWidth="Infinity" onAction="#openUsers" styleClass="nav-button"/>
+                                <Button fx:id="btnSettings" text="Settings" minWidth="0" maxWidth="Infinity" onAction="#openSettings" styleClass="nav-button"/>
                             </children>
                         </VBox>
                     </content>
                 </ScrollPane>
-                <Button fx:id="btnLogout" text="Logout" maxWidth="Infinity" onAction="#handleLogout" styleClass="nav-button"/>
+                <VBox spacing="2" style="-fx-padding: 6 0 0 0; -fx-border-color: rgba(148,163,184,0.22); -fx-border-width: 1 0 0 0;">
+                    <Button fx:id="btnLogout" text="Logout" minWidth="0" maxWidth="Infinity" onAction="#handleLogout" styleClass="nav-button"/>
+                </VBox>
             </children>
         </VBox>
     </left>
 
     <center>
-        <BorderPane>
+        <BorderPane minWidth="0" minHeight="0">
             <top>
-                <HBox alignment="CENTER_LEFT" spacing="14" styleClass="top-header">
+                <HBox alignment="CENTER_LEFT" spacing="10" minWidth="0" styleClass="top-header">
                     <children>
-                        <Button text="Menu" onAction="#toggleSidebar" styleClass="btn-secondary"/>
-                        <Label fx:id="pageBreadcrumbLabel" text="Dashboard" styleClass="page-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <TextField fx:id="globalSearchField" promptText="Search inventory, code, department..." prefWidth="260"/>
-                        <Button fx:id="themeToggleBtn" text="Dark Theme" onAction="#toggleTheme" styleClass="btn-secondary"/>
-                        <Button fx:id="alertBadgeBtn" text="Alerts (0)" onAction="#showLowStockAlerts" styleClass="btn-warning"/>
-                        <VBox alignment="CENTER_RIGHT" spacing="1">
-                            <Label fx:id="currentUserLabel" text="Administrator" style="-fx-font-weight: bold;"/>
-                            <Label fx:id="currentRoleLabel" text="ADMIN" styleClass="page-subtitle"/>
+                        <Button text="Menu" minWidth="-Infinity" onAction="#toggleSidebar" styleClass="btn-secondary"/>
+                        <Label fx:id="pageBreadcrumbLabel" text="Dashboard" minWidth="0" HBox.hgrow="SOMETIMES"
+                               textOverrun="ELLIPSIS" styleClass="page-title,header-title"/>
+                        <Region HBox.hgrow="ALWAYS" minWidth="4"/>
+                        <TextField fx:id="globalSearchField" promptText="Search inventory, code..."
+                                   minWidth="110" prefWidth="200" maxWidth="250" HBox.hgrow="SOMETIMES"/>
+                        <Button fx:id="themeToggleBtn" text="Dark Theme" minWidth="-Infinity" onAction="#toggleTheme" styleClass="btn-secondary"/>
+                        <Button fx:id="alertBadgeBtn" text="Alerts (0)" minWidth="-Infinity" onAction="#showLowStockAlerts" styleClass="btn-warning"/>
+                        <VBox alignment="CENTER_RIGHT" spacing="1" minWidth="0" maxWidth="170">
+                            <Label fx:id="currentUserLabel" text="Administrator" textOverrun="ELLIPSIS" style="-fx-font-weight: bold;"/>
+                            <Label fx:id="currentRoleLabel" text="ADMIN" textOverrun="ELLIPSIS" styleClass="page-subtitle"/>
                         </VBox>
                     </children>
                 </HBox>
             </top>
             <center>
-                <StackPane fx:id="contentHost">
+                <StackPane fx:id="contentHost" minWidth="0" minHeight="0">
                     <padding>
-                        <Insets top="20" right="22" bottom="20" left="22"/>
+                        <Insets top="14" right="16" bottom="16" left="16"/>
                     </padding>
                 </StackPane>
             </center>

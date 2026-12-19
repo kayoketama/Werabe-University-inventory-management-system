@@ -367,13 +367,27 @@ public class LoginController {
             FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/fxml/main-layout.fxml")));
             Parent root = loader.load();
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene scene = new Scene(root, 1360, 840);
+            javafx.geometry.Rectangle2D bounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+            double[] dims = com.werabe.inventory.Main.computeFittedSize(
+                    bounds.getWidth(), bounds.getHeight(),
+                    com.werabe.inventory.Main.DASHBOARD_PREF_WIDTH,
+                    com.werabe.inventory.Main.DASHBOARD_PREF_HEIGHT,
+                    com.werabe.inventory.Main.DASHBOARD_MIN_WIDTH,
+                    com.werabe.inventory.Main.DASHBOARD_MIN_HEIGHT
+            );
+            Scene scene = new Scene(root, dims[0], dims[1]);
             scene.getStylesheets().addAll(
                     Objects.requireNonNull(getClass().getResource("/css/style.css")).toExternalForm(),
                     Objects.requireNonNull(getClass().getResource("/css/dashboard.css")).toExternalForm()
             );
             stage.setScene(scene);
-            stage.centerOnScreen();
+            com.werabe.inventory.Main.fitStageToScreen(
+                    stage,
+                    com.werabe.inventory.Main.DASHBOARD_PREF_WIDTH,
+                    com.werabe.inventory.Main.DASHBOARD_PREF_HEIGHT,
+                    com.werabe.inventory.Main.DASHBOARD_MIN_WIDTH,
+                    com.werabe.inventory.Main.DASHBOARD_MIN_HEIGHT
+            );
         } catch (Exception ex) {
             String msg = DatabaseConnection.isDevMode()
                     ? "Could not load the main workspace: " + ex.getMessage()

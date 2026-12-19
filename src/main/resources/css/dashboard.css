@@ -2,13 +2,24 @@
  * WERABE UNIVERSITY INVENTORY SYSTEM — Dashboard Analytics Stylesheet
  * ============================================================================ */
 
+.dashboard-scroll,
+.dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.dashboard-root {
+    -fx-background-color: transparent;
+}
+
 .kpi-card {
     -fx-background-color: rgba(255, 255, 255, 0.96);
     -fx-background-radius: 14;
     -fx-border-color: #e2e8f0;
     -fx-border-radius: 14;
-    -fx-padding: 16 18;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 16, 0, 0, 5);
+    -fx-padding: 13 15;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 14, 0, 0, 4);
 }
 
 .dark-theme .kpi-card {
@@ -17,7 +28,7 @@
 }
 
 .kpi-title {
-    -fx-font-size: 12px;
+    -fx-font-size: 11.5px;
     -fx-text-fill: #64748b;
     -fx-font-weight: bold;
 }
@@ -27,9 +38,13 @@
 }
 
 .kpi-value {
-    -fx-font-size: 24px;
+    -fx-font-size: 21px;
     -fx-font-weight: bold;
     -fx-text-fill: #0f172a;
+}
+
+.kpi-value-currency {
+    -fx-font-size: 18px;
 }
 
 .dark-theme .kpi-value {
@@ -37,12 +52,48 @@
 }
 
 .kpi-accent-navy { -fx-text-fill: #0f3a75; }
+.dark-theme .kpi-accent-navy { -fx-text-fill: #38bdf8; }
 .kpi-accent-green { -fx-text-fill: #16a34a; }
 .kpi-accent-cyan { -fx-text-fill: #0284c7; }
 .kpi-accent-orange { -fx-text-fill: #d97706; }
 .kpi-accent-red { -fx-text-fill: #dc2626; }
 
+.chart-card {
+    -fx-padding: 14 14 10 14;
+}
+
 .chart-card-title {
-    -fx-font-size: 14px;
+    -fx-font-size: 13.5px;
     -fx-font-weight: bold;
+}
+
+.chart {
+    -fx-padding: 4 6 4 2;
+}
+
+.axis-tick-label {
+    -fx-font-size: 10.5px;
+    -fx-fill: #475569;
+}
+
+.dark-theme .axis-tick-label {
+    -fx-fill: #cbd5e1;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 4 0 0 0;
+}
+
+.chart-legend-item {
+    -fx-font-size: 11px;
+    -fx-text-fill: #334155;
+}
+
+.dark-theme .chart-legend-item {
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-theme .chart-plot-background {
+    -fx-background-color: transparent;
 }

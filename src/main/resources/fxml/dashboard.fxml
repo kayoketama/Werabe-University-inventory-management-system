@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.chart.AreaChart?>
 <?import javafx.scene.chart.BarChart?>
 <?import javafx.scene.chart.CategoryAxis?>
@@ -12,131 +13,149 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<ScrollPane fx:id="dashboardScroll"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.werabe.inventory.controller.DashboardController"
-            fitToWidth="true" style="-fx-background-color: transparent;">
+            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+            minWidth="0" minHeight="0" styleClass="dashboard-scroll">
     <content>
-        <VBox spacing="18">
+        <VBox fx:id="dashboardRoot" spacing="14" minWidth="0" maxWidth="Infinity" styleClass="dashboard-root">
+            <padding>
+                <Insets top="2" right="4" bottom="12" left="2"/>
+            </padding>
             <children>
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <VBox spacing="2" HBox.hgrow="ALWAYS">
-                        <Label text="WERABE UNIVERSITY — Executive Inventory Dashboard" styleClass="page-title"/>
-                        <Label text="Live inventory valuation, department distribution, stock movement, and asset alerts" styleClass="page-subtitle"/>
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT" minWidth="0">
+                    <VBox spacing="2" minWidth="260" maxWidth="760">
+                        <Label text="Executive Inventory Dashboard" wrapText="true" styleClass="page-title"/>
+                        <Label text="Live inventory valuation, department distribution, stock movement, and asset alerts"
+                               wrapText="true" styleClass="page-subtitle"/>
                     </VBox>
-                    <Button text="+ Add Item" onAction="#quickAddItem" styleClass="btn-primary"/>
-                    <Button text="Stock In" onAction="#quickStockIn" styleClass="btn-success"/>
-                    <Button text="Issue Asset" onAction="#quickIssueItem" styleClass="btn-secondary"/>
-                </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button text="+ Add Item" minWidth="-Infinity" onAction="#quickAddItem" styleClass="btn-primary"/>
+                        <Button text="Stock In" minWidth="-Infinity" onAction="#quickStockIn" styleClass="btn-success"/>
+                        <Button text="Issue Asset" minWidth="-Infinity" onAction="#quickIssueItem" styleClass="btn-secondary"/>
+                    </HBox>
+                </FlowPane>
 
-                <!-- 8 KPI Summary Cards -->
-                <GridPane hgap="14" vgap="14">
+                <!-- 8 KPI Summary Cards (reflows 4x2 wide / 2x4 compact) -->
+                <GridPane fx:id="kpiGrid" hgap="12" vgap="12" minWidth="0" maxWidth="Infinity">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="25"/>
-                        <ColumnConstraints percentWidth="25"/>
-                        <ColumnConstraints percentWidth="25"/>
-                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS" minWidth="0"/>
                     </columnConstraints>
                     <children>
-                        <VBox fx:id="kpiCard1" spacing="4" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Total Items" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard1" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Total Items" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblTotalItems" text="0" styleClass="kpi-value,kpi-accent-navy"/>
                         </VBox>
-                        <VBox fx:id="kpiCard2" spacing="4" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Available Items" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard2" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Available Items" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblAvailableItems" text="0" styleClass="kpi-value,kpi-accent-green"/>
                         </VBox>
-                        <VBox fx:id="kpiCard3" spacing="4" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                            <Label text="Issued Items" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard3" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Label text="Issued Items" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblIssuedItems" text="0" styleClass="kpi-value,kpi-accent-cyan"/>
                         </VBox>
-                        <VBox fx:id="kpiCard4" spacing="4" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                            <Label text="Low Stock Items" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard4" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                            <Label text="Low Stock Items" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblLowStockItems" text="0" styleClass="kpi-value,kpi-accent-orange"/>
                         </VBox>
-                        <VBox fx:id="kpiCard5" spacing="4" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                            <Label text="Damaged Items" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard5" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Damaged Items" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblDamagedItems" text="0" styleClass="kpi-value,kpi-accent-red"/>
                         </VBox>
-                        <VBox fx:id="kpiCard6" spacing="4" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                            <Label text="Total Departments" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard6" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Total Departments" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblTotalDepartments" text="0" styleClass="kpi-value"/>
                         </VBox>
-                        <VBox fx:id="kpiCard7" spacing="4" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                            <Label text="Total Suppliers" styleClass="kpi-title"/>
+                        <VBox fx:id="kpiCard7" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                            <Label text="Total Suppliers" wrapText="true" styleClass="kpi-title"/>
                             <Label fx:id="lblTotalSuppliers" text="0" styleClass="kpi-value"/>
                         </VBox>
-                        <VBox fx:id="kpiCard8" spacing="4" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                            <Label text="Total Inventory Value (ETB)" styleClass="kpi-title"/>
-                            <Label fx:id="lblTotalValue" text="0.00" styleClass="kpi-value,kpi-accent-navy"/>
+                        <VBox fx:id="kpiCard8" spacing="4" minWidth="0" maxWidth="Infinity" styleClass="kpi-card" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                            <Label text="Total Inventory Value (ETB)" wrapText="true" styleClass="kpi-title"/>
+                            <Label fx:id="lblTotalValue" text="0.00" wrapText="true" styleClass="kpi-value,kpi-value-currency,kpi-accent-navy"/>
                         </VBox>
                     </children>
                 </GridPane>
 
-                <!-- Charts Grid -->
-                <GridPane hgap="16" vgap="16">
+                <!-- Charts Grid (reflows 2x2 wide / 1x4 compact) -->
+                <GridPane fx:id="chartsGrid" hgap="14" vgap="14" minWidth="0" maxWidth="Infinity">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="50"/>
-                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" minWidth="0"/>
                     </columnConstraints>
                     <children>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Inventory by Department" styleClass="chart-card-title"/>
-                            <BarChart fx:id="departmentBarChart" prefHeight="250" legendVisible="false">
-                                <xAxis><CategoryAxis/></xAxis>
-                                <yAxis><NumberAxis/></yAxis>
+                        <VBox fx:id="chartCardDept" spacing="6" minWidth="0" maxWidth="Infinity" styleClass="card,chart-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Inventory by Department" wrapText="true" styleClass="chart-card-title"/>
+                            <BarChart fx:id="departmentBarChart" animated="false" legendVisible="false"
+                                      minWidth="0" maxWidth="Infinity" minHeight="220" prefHeight="260" categoryGap="16" barGap="4"
+                                      VBox.vgrow="ALWAYS">
+                                <xAxis><CategoryAxis fx:id="deptXAxis" tickLabelRotation="-35" tickLabelGap="4"/></xAxis>
+                                <yAxis><NumberAxis autoRanging="true" minorTickVisible="false"/></yAxis>
                             </BarChart>
                         </VBox>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Item Categories Breakdown" styleClass="chart-card-title"/>
-                            <PieChart fx:id="categoryPieChart" prefHeight="250"/>
+                        <VBox fx:id="chartCardCat" spacing="6" minWidth="0" maxWidth="Infinity" styleClass="card,chart-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Item Categories Breakdown" wrapText="true" styleClass="chart-card-title"/>
+                            <PieChart fx:id="categoryPieChart" animated="false" labelsVisible="false"
+                                      legendVisible="true" legendSide="BOTTOM"
+                                      minWidth="0" maxWidth="Infinity" minHeight="220" prefHeight="260"
+                                      VBox.vgrow="ALWAYS"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                            <Label text="Stock In vs Stock Out" styleClass="chart-card-title"/>
-                            <LineChart fx:id="stockFlowLineChart" prefHeight="240">
-                                <xAxis><CategoryAxis/></xAxis>
-                                <yAxis><NumberAxis/></yAxis>
+                        <VBox fx:id="chartCardFlow" spacing="6" minWidth="0" maxWidth="Infinity" styleClass="card,chart-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Stock In vs Stock Out" wrapText="true" styleClass="chart-card-title"/>
+                            <LineChart fx:id="stockFlowLineChart" animated="false" legendSide="BOTTOM"
+                                       minWidth="0" maxWidth="Infinity" minHeight="210" prefHeight="250"
+                                       VBox.vgrow="ALWAYS">
+                                <xAxis><CategoryAxis tickLabelRotation="-25" tickLabelGap="4"/></xAxis>
+                                <yAxis><NumberAxis autoRanging="true" minorTickVisible="false"/></yAxis>
                             </LineChart>
                         </VBox>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                            <Label text="Monthly Inventory Activity" styleClass="chart-card-title"/>
-                            <AreaChart fx:id="activityAreaChart" prefHeight="240">
-                                <xAxis><CategoryAxis/></xAxis>
-                                <yAxis><NumberAxis/></yAxis>
+                        <VBox fx:id="chartCardActivity" spacing="6" minWidth="0" maxWidth="Infinity" styleClass="card,chart-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Monthly Inventory Activity" wrapText="true" styleClass="chart-card-title"/>
+                            <AreaChart fx:id="activityAreaChart" animated="false" legendSide="BOTTOM"
+                                       minWidth="0" maxWidth="Infinity" minHeight="210" prefHeight="250"
+                                       VBox.vgrow="ALWAYS">
+                                <xAxis><CategoryAxis tickLabelRotation="-25" tickLabelGap="4"/></xAxis>
+                                <yAxis><NumberAxis autoRanging="true" minorTickVisible="false"/></yAxis>
                             </AreaChart>
                         </VBox>
                     </children>
                 </GridPane>
 
-                <!-- Alerts and Recent Transactions -->
-                <GridPane hgap="16" vgap="16">
+                <!-- Alerts and Recent Transactions (reflows 2x1 wide / 1x2 compact) -->
+                <GridPane fx:id="tablesGrid" hgap="14" vgap="14" minWidth="0" maxWidth="Infinity">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="50"/>
-                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" minWidth="0"/>
                     </columnConstraints>
                     <children>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Low Stock &amp; Out of Stock Alerts" styleClass="chart-card-title"/>
-                            <TableView fx:id="lowStockTable" prefHeight="220">
+                        <VBox fx:id="tableCardAlerts" spacing="8" minWidth="0" maxWidth="Infinity" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Low Stock &amp; Out of Stock Alerts" wrapText="true" styleClass="chart-card-title"/>
+                            <TableView fx:id="lowStockTable" minWidth="0" maxWidth="Infinity" prefHeight="220">
                                 <columns>
-                                    <TableColumn fx:id="colAlertCode" text="Code" prefWidth="95"/>
-                                    <TableColumn fx:id="colAlertName" text="Item Name" prefWidth="180"/>
-                                    <TableColumn fx:id="colAlertQty" text="Qty" prefWidth="60"/>
-                                    <TableColumn fx:id="colAlertStatus" text="Status" prefWidth="105"/>
+                                    <TableColumn fx:id="colAlertCode" text="Code" minWidth="80" prefWidth="95"/>
+                                    <TableColumn fx:id="colAlertName" text="Item Name" minWidth="120" prefWidth="170"/>
+                                    <TableColumn fx:id="colAlertQty" text="Qty" minWidth="50" prefWidth="58"/>
+                                    <TableColumn fx:id="colAlertStatus" text="Status" minWidth="85" prefWidth="100"/>
                                 </columns>
                             </TableView>
                         </VBox>
-                        <VBox spacing="8" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Recent Stock Transactions" styleClass="chart-card-title"/>
-                            <TableView fx:id="recentTxTable" prefHeight="220">
+                        <VBox fx:id="tableCardTx" spacing="8" minWidth="0" maxWidth="Infinity" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Recent Stock Transactions" wrapText="true" styleClass="chart-card-title"/>
+                            <TableView fx:id="recentTxTable" minWidth="0" maxWidth="Infinity" prefHeight="220">
                                 <columns>
-                                    <TableColumn fx:id="colTxType" text="Type" prefWidth="90"/>
-                                    <TableColumn fx:id="colTxItem" text="Item" prefWidth="170"/>
-                                    <TableColumn fx:id="colTxQty" text="Qty" prefWidth="60"/>
-                                    <TableColumn fx:id="colTxRef" text="Reference" prefWidth="120"/>
+                                    <TableColumn fx:id="colTxType" text="Type" minWidth="75" prefWidth="88"/>
+                                    <TableColumn fx:id="colTxItem" text="Item" minWidth="115" prefWidth="160"/>
+                                    <TableColumn fx:id="colTxQty" text="Qty" minWidth="50" prefWidth="58"/>
+                                    <TableColumn fx:id="colTxRef" text="Reference" minWidth="95" prefWidth="115"/>
                                 </columns>
                             </TableView>
                         </VBox>
